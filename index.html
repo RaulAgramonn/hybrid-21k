@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HYBRID 21K OS</title>
+
+  <!-- PWA & Apple iOS Home Screen Meta Tags -->
+  <meta name="theme-color" content="#09090B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HYBRID 21K" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Cpath d='M16 44L26 20h6l-4 12h12l-10 24h-6l4-12H16z' fill='%2310B981'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#09090B',
+            surface: '#121216',
+            surfaceLight: '#1A1A21',
+            line: '#27272A',
+            emeraldBrand: '#10B981',
+            amberBrand: '#F59E0B',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      background-color: #09090B;
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Slider Semáforo Rodilla/ITB */
+    input[type="range"].knee-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10B981 0%, #10B981 25%, #F59E0B 45%, #EF4444 75%, #DC2626 100%);
+      outline: none;
+    }
+    input[type="range"].knee-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #09090B;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      cursor: pointer;
+    }
+    input[type="range"].knee-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #09090B;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      cursor: pointer;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view { animation: fadeSlide 0.2s ease-out forwards; }
+
+    .pb-safe { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
+    .nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 min-h-screen antialiased selection:bg-emeraldBrand selection:text-black">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-line pt-safe">
+    <div class="max-w-xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand & Countdown -->
+      <div class="flex flex-col">
+        <div class="flex items-center gap-1.5">
+          <span class="font-black tracking-tight text-base text-white">HYBRID <span class="text-emeraldBrand">21K</span></span>
+          <span class="text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-line">OS</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 font-medium tabular-nums">
+          <span class="w-1.5 h-1.5 rounded-full bg-emeraldBrand animate-pulse"></span>
+          <span id="header-countdown">Calculando...</span>
+        </div>
+      </div>
+
+      <!-- Sync Status Pill (opens Settings) -->
+      <button onclick="openSettingsModal()" id="sync-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition active:scale-95 bg-zinc-900 border-line text-zinc-300">
+        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amberBrand"></span>
+        <span id="sync-text">Offline</span>
+        <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-xl mx-auto px-4 pt-20 pb-safe min-h-screen">
+
+    <!-- ==================== TAB 1: HOY (DASHBOARD) ==================== -->
+    <section id="tab-hoy" class="tab-view space-y-4 animate-view">
+      <!-- Block & Week Pill + Sync Refresh -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-line text-xs font-bold text-zinc-200">
+          <span class="text-emeraldBrand" id="dash-block-pill">Bloque 1 · Base Híbrida</span>
+          <span class="text-zinc-600">|</span>
+          <span id="dash-week-pill" class="tabular-nums text-amberBrand">Semana 1</span>
+        </div>
+        <button onclick="syncFromServer(true)" class="p-2 rounded-xl bg-surface border border-line text-zinc-400 hover:text-emeraldBrand active:scale-95 transition" title="Sincronizar ahora">
+          <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Interactive Lun-Dom Day Strip -->
+      <div class="bg-surface border border-line rounded-2xl p-2">
+        <div id="day-strip" class="grid grid-cols-7 gap-1"></div>
+      </div>
+
+      <!-- Dynamic Today Session Card -->
+      <div id="today-session-card" class="bg-surface border border-line rounded-2xl p-4 space-y-4"></div>
+
+      <!-- 3 KPI Cards -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-surface border border-line rounded-2xl p-3 flex flex-col justify-between">
+          <span class="text-[11px] font-medium text-zinc-400">Km Totales</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpi-km" class="text-xl font-black text-emeraldBrand tabular-nums">0.0</span>
+            <span class="text-[10px] font-bold text-zinc-500">km</span>
+          </div>
+        </div>
+        <div class="bg-surface border border-line rounded-2xl p-3 flex flex-col justify-between">
+          <span class="text-[11px] font-medium text-zinc-400">Sesiones Gym</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpi-gym" class="text-xl font-black text-white tabular-nums">0</span>
+            <span class="text-[10px] font-bold text-zinc-500">comp</span>
+          </div>
+        </div>
+        <div class="bg-surface border border-line rounded-2xl p-3 flex flex-col justify-between">
+          <span class="text-[11px] font-medium text-zinc-400">Rodilla / ITB</span>
+          <div class="mt-1 flex items-center gap-1.5">
+            <span id="kpi-knee-dot" class="w-2.5 h-2.5 rounded-full bg-emeraldBrand shrink-0"></span>
+            <span id="kpi-knee-text" class="text-sm font-extrabold text-zinc-100 tabular-nums">Óptimo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary CTA -->
+      <button id="dash-cta-btn" onclick="jumpToTodayLogger()" class="w-full py-4 px-5 rounded-2xl font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg">
+        <!-- Dynamic -->
+      </button>
+    </section>
+
+    <!-- ==================== TAB 2: GYM (FUERZA DINÁMICA) ==================== -->
+    <section id="tab-gym" class="tab-view hidden space-y-4 animate-view">
+      <div class="bg-surface border border-line rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amberBrand"></span>
+              Fuerza Dinámica
+            </h2>
+            <p class="text-xs text-zinc-400">Banco Bywell + Mancuernas 19kg · Plan vivo</p>
+          </div>
+          <button onclick="openRestTimer(75)" class="px-3 py-2 rounded-xl bg-surfaceLight border border-line text-xs font-bold text-amberBrand flex items-center gap-1.5 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Timer
+          </button>
+        </div>
+
+        <!-- Split Selector -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectGymSplit('Empuje')" data-split="Empuje" class="gym-split-btn py-2.5 rounded-xl text-xs font-bold border transition active:scale-95">Empuje</button>
+          <button type="button" onclick="selectGymSplit('Pierna y Core')" data-split="Pierna y Core" class="gym-split-btn py-2.5 rounded-xl text-xs font-bold border transition active:scale-95">Pierna y Core</button>
+          <button type="button" onclick="selectGymSplit('Jalón')" data-split="Jalón" class="gym-split-btn py-2.5 rounded-xl text-xs font-bold border transition active:scale-95">Jalón</button>
+        </div>
+
+        <!-- Date & Week -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-bold mb-1">Fecha</label>
+            <input type="date" id="gym-date" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 text-xs font-semibold text-white focus:border-amberBrand focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-bold mb-1">Semana</label>
+            <input type="number" min="1" max="52" id="gym-week" value="1" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 text-xs font-semibold text-white tabular-nums focus:border-amberBrand focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Exercises List -->
+      <div id="gym-exercises-container" class="space-y-3"></div>
+
+      <!-- Add Extra Exercise Button -->
+      <button type="button" onclick="addExtraExercise()" class="w-full py-3 px-4 rounded-2xl bg-surface border border-dashed border-line text-xs font-bold text-zinc-300 hover:border-amberBrand hover:text-amberBrand flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+        <span>+ Añadir ejercicio extra</span>
+      </button>
+
+      <!-- AI Feedback Card (Gym) -->
+      <div id="gym-ai-feedback" class="hidden bg-emerald-950/40 border border-emeraldBrand/40 rounded-2xl p-4 space-y-2 animate-view">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-emeraldBrand uppercase tracking-wider flex items-center gap-1.5">
+            <span>✦</span> Feedback del Coach IA
+          </span>
+          <span id="gym-ai-plan-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emeraldBrand text-black">Plan actualizado</span>
+        </div>
+        <p id="gym-ai-feedback-text" class="text-xs text-zinc-200 leading-relaxed whitespace-pre-line"></p>
+      </div>
+
+      <!-- Save & Analyze Button -->
+      <button type="button" id="btn-save-gym" onclick="submitGymWorkout()" class="w-full py-4 px-5 rounded-2xl bg-emeraldBrand text-black font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-emeraldBrand/15 active:scale-[0.98] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span>Guardar y Analizar con IA</span>
+      </button>
+    </section>
+
+    <!-- ==================== TAB 3: CORRER (RUNNING + STRAVA SS OCR) ==================== -->
+    <section id="tab-correr" class="tab-view hidden space-y-4 animate-view">
+      <!-- Strava Screenshot OCR Card -->
+      <div class="bg-gradient-to-br from-surfaceLight to-surface border border-emeraldBrand/40 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-emeraldBrand/15 text-emeraldBrand mb-1">Gemini Vision OCR</span>
+            <h3 class="text-sm font-extrabold text-white">Importar SS de Strava (IA Vision)</h3>
+            <p class="text-[11px] text-zinc-400">Sube o pega (Ctrl+V) tu captura y rellena todo automático.</p>
+          </div>
+          <label for="strava-ss-input" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-emeraldBrand text-black font-extrabold text-xs cursor-pointer active:scale-95 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Subir SS
+          </label>
+          <input type="file" id="strava-ss-input" accept="image/*" class="hidden" onchange="handleStravaFile(event)" />
+        </div>
+
+        <!-- Mini Preview & OCR Spinner -->
+        <div id="ocr-preview-box" class="hidden flex items-center gap-3 bg-obsidian/80 border border-line rounded-xl p-2.5">
+          <img id="ocr-preview-img" src="" alt="Preview Strava" class="w-12 h-16 object-cover rounded-lg border border-line" />
+          <div class="flex-1 min-w-0">
+            <p id="ocr-status-text" class="text-xs font-bold text-emeraldBrand flex items-center gap-2">
+              <span class="inline-block w-3.5 h-3.5 border-2 border-emeraldBrand border-t-transparent rounded-full animate-spin"></span>
+              Analizando captura con IA...
+            </p>
+            <p class="text-[10px] text-zinc-500 mt-0.5 truncate">Compresión JPEG optimizada</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Running Form -->
+      <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
+        <!-- Run Type -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectRunType('Intervalos')" data-runtype="Intervalos" class="run-type-btn py-2.5 rounded-xl text-xs font-bold border transition active:scale-95">Intervalos</button>
+          <button type="button" onclick="selectRunType('Easy Run')" data-runtype="Easy Run" class="run-type-btn py-2.5 rounded-xl text-xs font-bold border transition active:scale-95">Easy Run</button>
+          <button type="button" onclick="selectRunType('Long Run')" data-runtype="Long Run" class="run-type-btn py-2.5 rounded-xl text-xs font-bold border transition active:scale-95">Long Run</button>
+        </div>
+
+        <!-- Date & Week -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-bold mb-1">Fecha</label>
+            <input type="date" id="run-date" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 text-xs font-semibold text-white focus:border-emeraldBrand focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-bold mb-1">FC Promedio (bpm)</label>
+            <input type="number" min="40" max="220" id="run-hr" placeholder="Ej. 152" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 text-xs font-semibold text-white tabular-nums focus:border-emeraldBrand focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Distance & Duration (min) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-bold mb-1">Distancia (km)</label>
+            <input type="number" step="0.01" min="0" id="run-distance" placeholder="12.00" oninput="recalcPace()" class="w-full bg-obsidian border border-line rounded-xl px-3 py-3 text-lg font-black text-white tabular-nums focus:border-emeraldBrand focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-bold mb-1">Duración (minutos)</label>
+            <input type="number" step="0.1" min="0" id="run-duration" placeholder="76.5" oninput="recalcPace()" class="w-full bg-obsidian border border-line rounded-xl px-3 py-3 text-lg font-black text-white tabular-nums focus:border-emeraldBrand focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Live Pace & Zone Card -->
+        <div class="bg-obsidian border border-line rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Ritmo Calculado</span>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <span id="run-pace-out" class="text-2xl font-black text-emeraldBrand tabular-nums">--:--</span>
+              <span class="text-xs font-semibold text-zinc-400">/km</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold block mb-1">Zona</span>
+            <span id="run-zone-pill" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-300 border border-line">Esperando datos</span>
+          </div>
+        </div>
+
+        <!-- Semáforo Rodilla / ITB -->
+        <div class="bg-obsidian border border-line rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-zinc-200">Semáforo Rodilla / ITB (0-10)</label>
+            <div class="flex items-center gap-2">
+              <span id="knee-num" class="text-lg font-black tabular-nums text-emeraldBrand">0</span>
+              <span id="knee-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldBrand/15 text-emeraldBrand border border-emeraldBrand/30">Verde Óptimo</span>
+            </div>
+          </div>
+          <input type="range" id="run-knee" min="0" max="10" value="0" oninput="updateKneeUI()" class="knee-slider" />
+          <div class="flex justify-between text-[10px] text-zinc-500 font-semibold">
+            <span>0-2 Verde</span>
+            <span>3-5 Amarillo</span>
+            <span>6-10 Rojo</span>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-bold mb-1">Notas de la sesión</label>
+          <textarea id="run-notes" rows="2" placeholder="Sensaciones, clima, cadencia, hidratación..." class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 text-xs text-white focus:border-emeraldBrand focus:outline-none resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- AI Feedback Card (Run) -->
+      <div id="run-ai-feedback" class="hidden bg-emerald-950/40 border border-emeraldBrand/40 rounded-2xl p-4 space-y-2 animate-view">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-emeraldBrand uppercase tracking-wider flex items-center gap-1.5">
+            <span>✦</span> Feedback del Coach IA
+          </span>
+          <span id="run-ai-plan-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emeraldBrand text-black">Plan actualizado</span>
+        </div>
+        <p id="run-ai-feedback-text" class="text-xs text-zinc-200 leading-relaxed whitespace-pre-line"></p>
+      </div>
+
+      <!-- Save & Analyze Run -->
+      <button type="button" id="btn-save-run" onclick="submitRunWorkout()" class="w-full py-4 px-5 rounded-2xl bg-emeraldBrand text-black font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-emeraldBrand/15 active:scale-[0.98] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span>Guardar y Analizar con IA</span>
+      </button>
+    </section>
+
+    <!-- ==================== TAB 4: COACH IA (CHAT INTEGRADO) ==================== -->
+    <section id="tab-coach" class="tab-view hidden flex flex-col h-[calc(100vh-9.5rem)] animate-view">
+      <!-- Chat Header -->
+      <div class="bg-surface border border-line rounded-2xl p-3.5 mb-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emeraldBrand/15 border border-emeraldBrand/30 flex items-center justify-center text-emeraldBrand font-black text-base">✦</div>
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Coach IA Híbrido</h2>
+            <p class="text-[11px] text-zinc-400">Ajusta tu Sheet en vivo según tu fatiga y metas</p>
+          </div>
+        </div>
+        <button onclick="clearChat()" class="text-[11px] font-bold text-zinc-500 hover:text-zinc-300 px-2 py-1">Limpiar</button>
+      </div>
+
+      <!-- Quick Action Chips -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-1 shrink-0">
+        <button onclick="sendQuickChip('Recorta Empuje a 30 min hoy')" class="shrink-0 px-3 py-1.5 rounded-full bg-surface border border-line text-[11px] font-semibold text-zinc-300 hover:border-emeraldBrand hover:text-emeraldBrand transition">Recorta Empuje a 30 min hoy</button>
+        <button onclick="sendQuickChip('Pasa el remo a unilateral')" class="shrink-0 px-3 py-1.5 rounded-full bg-surface border border-line text-[11px] font-semibold text-zinc-300 hover:border-emeraldBrand hover:text-emeraldBrand transition">Pasa el remo a unilateral</button>
+        <button onclick="sendQuickChip('¿Cómo voy hacia el 21K?')" class="shrink-0 px-3 py-1.5 rounded-full bg-surface border border-line text-[11px] font-semibold text-zinc-300 hover:border-emeraldBrand hover:text-emeraldBrand transition">¿Cómo voy hacia el 21K?</button>
+        <button onclick="sendQuickChip('Me molestó un poco la rodilla')" class="shrink-0 px-3 py-1.5 rounded-full bg-surface border border-line text-[11px] font-semibold text-zinc-300 hover:border-amberBrand hover:text-amberBrand transition">Me molestó un poco la rodilla</button>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 pr-1 pb-2"></div>
+
+      <!-- Chat Input Bar -->
+      <form onsubmit="handleChatSubmit(event)" class="mt-2 flex items-center gap-2 bg-surface border border-line rounded-2xl p-2 shrink-0">
+        <input type="text" id="chat-input" placeholder="Escribe a tu Coach IA..." autocomplete="off" class="flex-1 bg-transparent px-2.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+        <button type="submit" id="chat-send-btn" class="px-4 py-2.5 rounded-xl bg-emeraldBrand text-black font-extrabold text-xs active:scale-95 transition">Enviar</button>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 5: PROGRESO (ANALYTICS & HISTORIAL) ==================== -->
+    <section id="tab-progreso" class="tab-view hidden space-y-4 animate-view">
+      <!-- Chart 1: Weekly Km vs Target -->
+      <div class="bg-surface border border-line rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Volumen Semanal vs Meta</h3>
+            <p class="text-[11px] text-zinc-400">Kilómetros acumulados por semana</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emeraldBrand/15 text-emeraldBrand">21K Build</span>
+        </div>
+        <div class="relative h-48 w-full">
+          <canvas id="chart-weekly-km"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Knee / ITB Health Trend -->
+      <div class="bg-surface border border-line rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Tendencia Rodilla / ITB</h3>
+            <p class="text-[11px] text-zinc-400">Nivel de molestia reportado (0 = blindado)</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amberBrand/15 text-amberBrand">Salud Articular</span>
+        </div>
+        <div class="relative h-40 w-full">
+          <canvas id="chart-knee-trend"></canvas>
+        </div>
+      </div>
+
+      <!-- Export Backup -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="exportBackup('json')" class="py-3 rounded-2xl bg-surface border border-line text-xs font-bold text-zinc-200 hover:border-emeraldBrand flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <svg class="w-4 h-4 text-emeraldBrand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Backup JSON
+        </button>
+        <button onclick="exportBackup('csv')" class="py-3 rounded-2xl bg-surface border border-line text-xs font-bold text-zinc-200 hover:border-amberBrand flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <svg class="w-4 h-4 text-amberBrand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Exportar CSV
+        </button>
+      </div>
+
+      <!-- Filterable History -->
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Historial Reciente</h3>
+        <div class="flex bg-surface border border-line rounded-xl p-1 gap-1">
+          <button onclick="setHistoryFilter('all')" data-hfilter="all" class="hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Todo</button>
+          <button onclick="setHistoryFilter('gym')" data-hfilter="gym" class="hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Gym</button>
+          <button onclick="setHistoryFilter('run')" data-hfilter="run" class="hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Corridas</button>
+        </div>
+      </div>
+
+      <div id="history-container" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING REST TIMER ==================== -->
+  <div id="floating-timer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md hidden">
+    <div class="bg-surfaceLight/95 backdrop-blur-md border border-amberBrand/50 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amberBrand/15 flex items-center justify-center text-amberBrand font-black text-sm tabular-nums" id="ft-display">01:30</div>
+        <div>
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-amberBrand">Descanso Activo</span>
+          <div class="w-24 h-1.5 bg-obsidian rounded-full overflow-hidden mt-1">
+            <div id="ft-bar" class="h-full bg-amberBrand transition-all duration-300" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="addTimerSeconds(15)" class="px-2.5 py-1.5 rounded-lg bg-obsidian border border-line text-[11px] font-bold text-zinc-200 active:scale-95">+15s</button>
+        <button onclick="toggleTimerPause()" id="ft-pause-btn" class="px-2.5 py-1.5 rounded-lg bg-amberBrand text-black text-[11px] font-extrabold active:scale-95">Pausa</button>
+        <button onclick="closeRestTimer()" class="w-7 h-7 rounded-lg bg-obsidian border border-line text-zinc-400 text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5-TAB BOTTOM NAVIGATION ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-obsidian/95 backdrop-blur-md border-t border-line nav-safe">
+    <div class="max-w-xl mx-auto grid grid-cols-5 h-16">
+      <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-item flex flex-col items-center justify-center gap-1 text-emeraldBrand transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-bold">Hoy</span>
+      </button>
+      <button onclick="switchTab('gym')" data-tab="gym" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2v4H3v-4zm16 0h2v4h-2v-4zM6 8h2v8H6V8zm10 0h2v8h-2V8zm-8 3h8v2H8v-2z"/></svg>
+        <span class="text-[10px] font-bold">Gym</span>
+      </button>
+      <button onclick="switchTab('correr')" data-tab="correr" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span class="text-[10px] font-bold">Correr</span>
+      </button>
+      <button onclick="switchTab('coach')" data-tab="coach" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        <span class="text-[10px] font-bold">Coach IA</span>
+      </button>
+      <button onclick="switchTab('progreso')" data-tab="progreso" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[10px] font-bold">Progreso</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="bg-surface border border-line rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Conexión Google Apps Script</h3>
+          <p class="text-xs text-zinc-400">Sincronización bidireccional + Gemini IA</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-zinc-300">URL de la Web App (Apps Script)</label>
+        <input type="url" id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-obsidian border border-line rounded-xl px-3 py-3 text-xs text-white focus:border-emeraldBrand focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="saveApiUrlAndSync()" class="py-3 rounded-xl bg-emeraldBrand text-black font-extrabold text-xs active:scale-95 transition">Probar y Sincronizar</button>
+        <button onclick="clearApiUrl()" class="py-3 rounded-xl bg-zinc-800 border border-line text-zinc-200 font-bold text-xs active:scale-95 transition">Usar Modo Offline</button>
+      </div>
+
+      <div class="bg-obsidian border border-line rounded-xl p-3 text-[11px] text-zinc-400 leading-relaxed">
+        <b class="text-zinc-200">Tip:</b> Al pegar tu URL de Apps Script, tu plan de pesas, corridas, OCR de Strava y Coach IA quedan 100% sincronizados entre tu iPhone y tu PC.
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-root" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & DEFAULT FALLBACK DATA
+    // =========================================================================
+    const TARGET_21K_DATE = new Date('2027-12-05T07:00:00');
+    const LS_API_URL = 'hybrid21k_os_api_url';
+    const LS_STATE = 'hybrid21k_os_state_v2';
+    const LS_CHAT = 'hybrid21k_os_chat_v2';
+
+    const DEFAULT_STATE = {
+      config: {
+        Bloque_Actual: 'Bloque 1 · Base Híbrida',
+        Semana_Actual: 1,
+        Meta_21K: '2027-12-05',
+        Meta_Km_Semanal: 22,
+      },
+      planGym: [
+        // Empuje (Lunes)
+        { Split: 'Empuje', Ejercicio: 'Press Inclinado con Mancuernas', Series: 4, Reps_Objetivo: '12-15', Peso_Sugerido: 9.5, Modalidad: 'Bilateral', Descanso_Seg: 90, Nota_Tecnica: 'Bajada en 3s, 1s pausa abajo. Banco a 30°.' },
+        { Split: 'Empuje', Ejercicio: 'Aperturas de Pecho con Ligas', Series: 3, Reps_Objetivo: '15-20', Peso_Sugerido: 0, Modalidad: 'Bilateral', Descanso_Seg: 60, Nota_Tecnica: 'Aprieta 1s al centro del pecho con tensión constante.' },
+        { Split: 'Empuje', Ejercicio: 'Press Militar Sentado con Mancuernas', Series: 4, Reps_Objetivo: '12-15', Peso_Sugerido: 9.5, Modalidad: 'Bilateral', Descanso_Seg: 75, Nota_Tecnica: 'Respaldo casi vertical, codos ligeramente al frente.' },
+        { Split: 'Empuje', Ejercicio: 'Elevaciones Laterales con Ligas', Series: 3, Reps_Objetivo: '15-20', Peso_Sugerido: 0, Modalidad: 'Bilateral', Descanso_Seg: 60, Nota_Tecnica: 'Pausa breve arriba sin encoger el cuello.' },
+        { Split: 'Empuje', Ejercicio: 'Press Francés en Banco Plano', Series: 3, Reps_Objetivo: '12-15', Peso_Sugerido: 9.5, Modalidad: 'Bilateral', Descanso_Seg: 60, Nota_Tecnica: 'Codos fijos apuntando al techo, bajada en 3s.' },
+        { Split: 'Empuje', Ejercicio: 'Extensión de Tríceps con Ligas', Series: 2, Reps_Objetivo: '15-20', Peso_Sugerido: 0, Modalidad: 'Bilateral', Descanso_Seg: 60, Nota_Tecnica: 'Sobre la cabeza, extiende por completo sin abrir codos.' },
+
+        // Pierna y Core (Miércoles)
+        { Split: 'Pierna y Core', Ejercicio: 'Sentadilla Búlgara en Banco', Series: 3, Reps_Objetivo: '10-12', Peso_Sugerido: 9.5, Modalidad: 'Unilateral', Descanso_Seg: 90, Nota_Tecnica: 'Empeine atrás, torso ligero al frente. Blindaje rodilla/ITB.' },
+        { Split: 'Pierna y Core', Ejercicio: 'Extensión de Cuádriceps en Banco', Series: 3, Reps_Objetivo: '15', Peso_Sugerido: 19, Modalidad: 'Bilateral', Descanso_Seg: 75, Nota_Tecnica: 'Pausa de 1s arriba para fortalecer vasto medial y tendón.' },
+        { Split: 'Pierna y Core', Ejercicio: 'Peso Muerto Rumano con Mancuernas', Series: 3, Reps_Objetivo: '12-15', Peso_Sugerido: 9.5, Modalidad: 'Bilateral', Descanso_Seg: 90, Nota_Tecnica: 'Cadera atrás, espalda neutra, mancuernas pegadas al muslo.' },
+        { Split: 'Pierna y Core', Ejercicio: 'Curl Femoral en Banco', Series: 3, Reps_Objetivo: '12-15', Peso_Sugerido: 12, Modalidad: 'Bilateral', Descanso_Seg: 75, Nota_Tecnica: 'Sin despegar la cadera del cojín. Opción unilateral.' },
+        { Split: 'Pierna y Core', Ejercicio: 'Hip Thrust en Banco', Series: 3, Reps_Objetivo: '15-20', Peso_Sugerido: 19, Modalidad: 'Bilateral', Descanso_Seg: 60, Nota_Tecnica: 'Sostén 2s arriba apretando glúteos sin arquear lumbar.' },
+        { Split: 'Pierna y Core', Ejercicio: 'Crunch Declinado en Banco', Series: 3, Reps_Objetivo: '15', Peso_Sugerido: 0, Modalidad: 'Bilateral', Descanso_Seg: 60, Nota_Tecnica: 'Sube lento redondeando abdomen sin jalar el cuello.' },
+
+        // Jalón (Viernes)
+        { Split: 'Jalón', Ejercicio: 'Remo con Pecho Apoyado en Banco', Series: 4, Reps_Objetivo: '12-15', Peso_Sugerido: 9.5, Modalidad: 'Bilateral', Descanso_Seg: 75, Nota_Tecnica: 'Jala hacia la cadera juntando omóplatos. Protege lumbar.' },
+        { Split: 'Jalón', Ejercicio: 'Pullover con Mancuerna en Banco', Series: 3, Reps_Objetivo: '12-15', Peso_Sugerido: 12, Modalidad: 'Bilateral', Descanso_Seg: 75, Nota_Tecnica: 'Costillas abajo, estira dorsales en 3s.' },
+        { Split: 'Jalón', Ejercicio: 'Face Pull con Ligas', Series: 3, Reps_Objetivo: '15-20', Peso_Sugerido: 0, Modalidad: 'Bilateral', Descanso_Seg: 60, Nota_Tecnica: 'Jala hacia la frente abriendo codos y rotando pulgares.' },
+        { Split: 'Jalón', Ejercicio: 'Curl Predicador con Mancuerna', Series: 3, Reps_Objetivo: '12-15', Peso_Sugerido: 9.5, Modalidad: 'Unilateral', Descanso_Seg: 60, Nota_Tecnica: 'Bajada en 3s sin rebotar abajo.' },
+        { Split: 'Jalón', Ejercicio: 'Curl Martillo con Mancuernas', Series: 3, Reps_Objetivo: '12-15', Peso_Sugerido: 9.5, Modalidad: 'Bilateral', Descanso_Seg: 60, Nota_Tecnica: 'Agarre neutro estricto para braquial y antebrazo.' },
+      ],
+      planCorridas: [
+        { Dia: 'Martes', Tipo: 'Intervalos', Distancia_Km: 5, Ritmo_Objetivo: '4:50-5:10/km', Detalle: '10 min cal + 5x400m (desc. 90s) + 5 min afloje.' },
+        { Dia: 'Jueves', Tipo: 'Easy Run', Distancia_Km: 6, Ritmo_Objetivo: '6:15-6:45/km', Detalle: 'Trote suave Zona 2. Activación previa de 15 almejas/lado.' },
+        { Dia: 'Domingo', Tipo: 'Long Run', Distancia_Km: 12, Ritmo_Objetivo: '6:15-6:45/km', Detalle: 'Tirada larga base 12 km. Cierra con Pretzel y Cruz del Corredor.' },
+      ],
+      logPesas: [
+        { Fecha: '2026-12-14', Semana: 1, Split: 'Empuje', Ejercicio: 'Press Inclinado con Mancuernas', Peso_Kg: 9.5, Reps: '14,14,13,12', RIR: 2, Modalidad: 'Bilateral', Feedback_IA: 'Buen control excéntrico. Mantén 9.5kg hasta dominar 4x15.' },
+      ],
+      logCorridas: [
+        { Fecha: '2026-12-13', Semana: 1, Tipo: 'Long Run', Distancia_Km: 12.0, Duracion_Min: 76.2, Ritmo: '6:21', FC_Promedio: 149, Rodilla_ITB: 1, Notas: 'Buenas sensaciones en Zona 2.', Feedback_IA: 'Excelente base aeróbica y rodilla blindada (1/10). Listo para Semana 1.' },
+      ],
+    };
+
+    const WEEK_DAYS = [
+      { idx: 1, short: 'Lun', full: 'Lunes', mode: 'gym', split: 'Empuje' },
+      { idx: 2, short: 'Mar', full: 'Martes', mode: 'run', runDia: 'Martes', runType: 'Intervalos' },
+      { idx: 3, short: 'Mié', full: 'Miércoles', mode: 'gym', split: 'Pierna y Core' },
+      { idx: 4, short: 'Jue', full: 'Jueves', mode: 'run', runDia: 'Jueves', runType: 'Easy Run' },
+      { idx: 5, short: 'Vie', full: 'Viernes', mode: 'gym', split: 'Jalón' },
+      { idx: 6, short: 'Sáb', full: 'Sábado', mode: 'rest' },
+      { idx: 0, short: 'Dom', full: 'Domingo', mode: 'run', runDia: 'Domingo', runType: 'Long Run' },
+    ];
+
+    // =========================================================================
+    // 2. APP STATE
+    // =========================================================================
+    let appState = loadLocalState();
+    let activeTab = 'hoy';
+    let selectedDayIdx = new Date().getDay();
+    let activeGymSplit = 'Empuje';
+    let activeRunType = 'Easy Run';
+    let gymWorkingSets = [];
+    let historyFilter = 'all';
+    let chatHistory = loadChatHistory();
+
+    // Charts
+    let chartWeeklyKm = null;
+    let chartKnee = null;
+
+    // Floating Rest Timer
+    let rtTotal = 90;
+    let rtLeft = 90;
+    let rtRunning = false;
+    let rtInterval = null;
+
+    // =========================================================================
+    // 3. INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initCountdown();
+      const today = getTodayISO();
+      document.getElementById('gym-date').value = today;
+      document.getElementById('run-date').value = today;
+      document.getElementById('gym-week').value = appState.config.Semana_Actual || 1;
+
+      renderDayStrip();
+      renderDashboard();
+      selectGymSplit('Empuje');
+      selectRunType('Easy Run');
+      updateKneeUI();
+      renderChat();
+      setHistoryFilter('all');
+
+      // Paste listener for Strava Screenshot OCR
+      window.addEventListener('paste', (e) => {
+        if (activeTab !== 'correr') return;
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) processStravaImage(file);
+            break;
+          }
+        }
+      });
+
+      // Auto-sync on load if URL configured
+      if (getApiUrl()) {
+        syncFromServer(false);
+      } else {
+        setSyncPill('offline');
+      }
+    });
+
+    function getTodayISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    function initCountdown() {
+      const upd = () => {
+        const days = Math.max(0, Math.ceil((TARGET_21K_DATE - new Date()) / 86400000));
+        document.getElementById('header-countdown').textContent = `${days} días para 21K · 5 Dic 2027`;
+      };
+      upd();
+      setInterval(upd, 60000);
+    }
+
+    // =========================================================================
+    // 4. STORAGE & TWO-WAY SYNC (APPS SCRIPT)
+    // =========================================================================
+    function getApiUrl() {
+      return (localStorage.getItem(LS_API_URL) || '').trim();
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LS_STATE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            config: parsed.config || DEFAULT_STATE.config,
+            planGym: parsed.planGym?.length ? parsed.planGym : DEFAULT_STATE.planGym,
+            planCorridas: parsed.planCorridas?.length ? parsed.planCorridas : DEFAULT_STATE.planCorridas,
+            logPesas: Array.isArray(parsed.logPesas) ? parsed.logPesas : DEFAULT_STATE.logPesas,
+            logCorridas: Array.isArray(parsed.logCorridas) ? parsed.logCorridas : DEFAULT_STATE.logCorridas,
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(LS_STATE, JSON.stringify(appState));
+    }
+
+    function setSyncPill(status) {
+      const pill = document.getElementById('sync-pill');
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      if (status === 'online') {
+        pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition active:scale-95 bg-emeraldBrand/10 border-emeraldBrand/30 text-emeraldBrand';
+        dot.className = 'w-2 h-2 rounded-full bg-emeraldBrand';
+        text.textContent = 'Online';
+      } else if (status === 'syncing') {
+        pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition active:scale-95 bg-amberBrand/10 border-amberBrand/30 text-amberBrand';
+        dot.className = 'w-2 h-2 rounded-full bg-amberBrand animate-ping';
+        text.textContent = 'Syncing';
+      } else {
+        pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition active:scale-95 bg-zinc-900 border-line text-zinc-400';
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+        text.textContent = 'Offline';
+      }
+    }
+
+    async function syncFromServer(showFeedback = false) {
+      const url = getApiUrl();
+      if (!url) {
+        setSyncPill('offline');
+        if (showFeedback) showToast('Configura tu URL de Apps Script en Ajustes', 'info');
+        return false;
+      }
+      setSyncPill('syncing');
+      document.getElementById('refresh-icon')?.classList.add('animate-spin');
+      try {
+        const res = await fetch(`${url}?action=get_state`, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.config) appState.config = data.config;
+        if (Array.isArray(data.planGym) && data.planGym.length) appState.planGym = data.planGym;
+        if (Array.isArray(data.planCorridas) && data.planCorridas.length) appState.planCorridas = data.planCorridas;
+        if (Array.isArray(data.logPesas)) appState.logPesas = data.logPesas;
+        if (Array.isArray(data.logCorridas)) appState.logCorridas = data.logCorridas;
+
+        saveLocalState();
+        document.getElementById('gym-week').value = appState.config.Semana_Actual || 1;
+        renderDashboard();
+        selectGymSplit(activeGymSplit);
+        if (activeTab === 'progreso') renderProgressTab();
+
+        setSyncPill('online');
+        if (showFeedback) showToast('Sincronizado con Google Sheets ✓', 'success');
+        return true;
+      } catch (err) {
+        console.error('Sync error:', err);
+        setSyncPill('offline');
+        if (showFeedback) showToast('No se pudo conectar. Usando caché local.', 'error');
+        return false;
+      } finally {
+        document.getElementById('refresh-icon')?.classList.remove('animate-spin');
+      }
+    }
+
+    async function postToAppsScript(payload) {
+      const url = getApiUrl();
+      if (!url) return null;
+      setSyncPill('syncing');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        setSyncPill('online');
+        return data;
+      } catch (err) {
+        console.error('POST error:', err);
+        setSyncPill('offline');
+        return null;
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('api-url-input').value = getApiUrl();
+      const m = document.getElementById('settings-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settings-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function saveApiUrlAndSync() {
+      const val = document.getElementById('api-url-input').value.trim();
+      if (!val) {
+        showToast('Pega una URL válida de Google Apps Script', 'error');
+        return;
+      }
+      localStorage.setItem(LS_API_URL, val);
+      closeSettingsModal();
+      await syncFromServer(true);
+    }
+
+    function clearApiUrl() {
+      localStorage.removeItem(LS_API_URL);
+      setSyncPill('offline');
+      closeSettingsModal();
+      showToast('Modo Offline activado', 'info');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tab;
+        btn.classList.remove('text-emeraldBrand', 'text-amberBrand', 'text-zinc-500');
+        if (isCurrent) {
+          btn.classList.add(tab === 'gym' ? 'text-amberBrand' : 'text-emeraldBrand');
+        } else {
+          btn.classList.add('text-zinc-500');
+        }
+      });
+
+      if (tab === 'hoy') renderDashboard();
+      if (tab === 'progreso') renderProgressTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. TAB 1: HOY (DASHBOARD)
+    // =========================================================================
+    function renderDayStrip() {
+      const realToday = new Date().getDay();
+      document.getElementById('day-strip').innerHTML = WEEK_DAYS.map(d => {
+        const selected = d.idx === selectedDayIdx;
+        const isToday = d.idx === realToday;
+        const dotColor = d.mode === 'gym' ? 'bg-amberBrand' : d.mode === 'run' ? 'bg-emeraldBrand' : 'bg-zinc-600';
+        return `
+          <button onclick="selectDay(${d.idx})" class="flex flex-col items-center justify-center py-2 rounded-xl border transition active:scale-95 ${
+            selected ? 'bg-surfaceLight border-zinc-600 text-white' : 'border-transparent text-zinc-400 hover:bg-zinc-900'
+          }">
+            <span class="text-[11px] font-bold ${isToday ? 'underline decoration-emeraldBrand underline-offset-4' : ''}">${d.short}</span>
+            <span class="w-1.5 h-1.5 rounded-full mt-1.5 ${dotColor}"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(idx) {
+      selectedDayIdx = idx;
+      renderDayStrip();
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      document.getElementById('dash-block-pill').textContent = appState.config.Bloque_Actual || 'Bloque 1 · Base Híbrida';
+      document.getElementById('dash-week-pill').textContent = `Semana ${appState.config.Semana_Actual || 1}`;
+
+      const dayInfo = WEEK_DAYS.find(d => d.idx === selectedDayIdx) || WEEK_DAYS[0];
+      const card = document.getElementById('today-session-card');
+      const cta = document.getElementById('dash-cta-btn');
+
+      if (dayInfo.mode === 'gym') {
+        const exs = appState.planGym.filter(e => e.Split === dayInfo.split);
+        card.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amberBrand/15 text-amberBrand border border-amberBrand/30">FUERZA · ${dayInfo.split.toUpperCase()}</span>
+              <h1 class="text-xl font-black text-white mt-2">${dayInfo.split}</h1>
+              <p class="text-xs text-zinc-400">${exs.length} ejercicios programados en tu plan activo</p>
+            </div>
+            <span class="text-xs font-bold text-zinc-500 uppercase">${dayInfo.full}</span>
+          </div>
+          <div class="border-t border-line pt-3 space-y-2">
+            ${exs.map(e => `
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-zinc-200 font-medium truncate pr-2">• ${escapeHtml(e.Ejercicio)}</span>
+                <span class="text-amberBrand font-bold tabular-nums shrink-0">${e.Series}×${e.Reps_Objetivo}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        cta.className = 'w-full py-4 px-5 rounded-2xl bg-amberBrand text-black font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg shadow-amberBrand/15';
+        cta.innerHTML = `<span>Abrir Logger: ${dayInfo.split}</span> <span>→</span>`;
+      } else if (dayInfo.mode === 'run') {
+        const runPlan = appState.planCorridas.find(r => r.Dia === dayInfo.runDia) || {
+          Tipo: dayInfo.runType, Distancia_Km: 6, Ritmo_Objetivo: '6:15-6:45/km', Detalle: 'Sesión aeróbica.'
+        };
+        card.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emeraldBrand/15 text-emeraldBrand border border-emeraldBrand/30">RUNNING · 21K</span>
+              <h1 class="text-xl font-black text-white mt-2">${escapeHtml(runPlan.Tipo)} · ${runPlan.Distancia_Km} km</h1>
+              <p class="text-xs text-zinc-400">Ritmo objetivo: <b class="text-emeraldBrand">${escapeHtml(runPlan.Ritmo_Objetivo)}</b></p>
+            </div>
+            <span class="text-xs font-bold text-zinc-500 uppercase">${dayInfo.full}</span>
+          </div>
+          <div class="border-t border-line pt-3 text-xs text-zinc-300 leading-relaxed">
+            ${escapeHtml(runPlan.Detalle)}
+          </div>
+        `;
+        cta.className = 'w-full py-4 px-5 rounded-2xl bg-emeraldBrand text-black font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg shadow-emeraldBrand/15';
+        cta.innerHTML = `<span>Registrar ${escapeHtml(runPlan.Tipo)} / Subir SS</span> <span>→</span>`;
+      } else {
+        card.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-zinc-800 text-zinc-300 border border-line">RECUPERACIÓN</span>
+              <h1 class="text-xl font-black text-white mt-2">Descanso Total y Movilidad</h1>
+              <p class="text-xs text-zinc-400">Prepara las piernas para la tirada larga del domingo</p>
+            </div>
+            <span class="text-xs font-bold text-zinc-500 uppercase">${dayInfo.full}</span>
+          </div>
+          <div class="border-t border-line pt-3 space-y-1.5 text-xs text-zinc-300">
+            <div>• Estiramiento Pretzel (2 min por lado)</div>
+            <div>• Cruz del Corredor (2×10 lento por lado)</div>
+            <div>• Hidratación + carga moderada de carbohidratos</div>
+          </div>
+        `;
+        cta.className = 'w-full py-4 px-5 rounded-2xl bg-surfaceLight border border-line text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]';
+        cta.innerHTML = `<span>Hablar con Coach IA</span> <span>✦</span>`;
+      }
+
+      // KPIs
+      const totalKm = appState.logCorridas.reduce((acc, r) => acc + (parseFloat(r.Distancia_Km) || 0), 0);
+      document.getElementById('kpi-km').textContent = totalKm.toFixed(1);
+
+      // Unique gym sessions by date+split
+      const uniqueGym = new Set(appState.logPesas.map(g => `${g.Fecha}_${g.Split}`));
+      document.getElementById('kpi-gym').textContent = uniqueGym.size;
+
+      const dot = document.getElementById('kpi-knee-dot');
+      const kText = document.getElementById('kpi-knee-text');
+      if (appState.logCorridas.length > 0) {
+        const lastKnee = parseInt(appState.logCorridas[0].Rodilla_ITB, 10) || 0;
+        if (lastKnee <= 2) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emeraldBrand shrink-0';
+          kText.textContent = `${lastKnee}/10 Verde`;
+        } else if (lastKnee <= 5) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amberBrand shrink-0';
+          kText.textContent = `${lastKnee}/10 Ámbar`;
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shrink-0';
+          kText.textContent = `${lastKnee}/10 Alerta`;
+        }
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-600 shrink-0';
+        kText.textContent = 'Sin datos';
+      }
+    }
+
+    function jumpToTodayLogger() {
+      const dayInfo = WEEK_DAYS.find(d => d.idx === selectedDayIdx);
+      if (!dayInfo) return;
+      if (dayInfo.mode === 'gym') {
+        selectGymSplit(dayInfo.split);
+        switchTab('gym');
+      } else if (dayInfo.mode === 'run') {
+        selectRunType(dayInfo.runType);
+        switchTab('correr');
+      } else {
+        switchTab('coach');
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB 2: GYM (DYNAMIC SETS + UNILATERAL + FLOATING REST TIMER)
+    // =========================================================================
+    function selectGymSplit(split) {
+      activeGymSplit = split;
+      document.querySelectorAll('.gym-split-btn').forEach(btn => {
+        const active = btn.dataset.split === split;
+        btn.className = `gym-split-btn py-2.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
+          active ? 'bg-amberBrand text-black border-amberBrand' : 'bg-obsidian text-zinc-300 border-line'
+        }`;
+      });
+
+      const exercises = appState.planGym.filter(e => e.Split === split);
+      gymWorkingSets = exercises.map((ex, idx) => {
+        const lastLog = appState.logPesas.find(l => l.Ejercicio === ex.Ejercicio);
+        const numSets = parseInt(ex.Series, 10) || 3;
+        const defaultWeight = lastLog ? parseFloat(lastLog.Peso_Kg) : (parseFloat(ex.Peso_Sugerido) || 0);
+        const defaultReps = String(ex.Reps_Objetivo || '12').split('-')[0].replace(/\D/g, '') || '12';
+        return {
+          uid: idx,
+          ...ex,
+          isUnilateral: (ex.Modalidad || '').toLowerCase().includes('unilateral'),
+          lastLog,
+          sets: Array.from({ length: numSets }, (_, sIdx) => ({
+            num: sIdx + 1,
+            weight: defaultWeight,
+            reps: defaultReps,
+            rir: 2,
+            done: false,
+          })),
+        };
+      });
+
+      renderGymExercises();
+    }
+
+    function renderGymExercises() {
+      const container = document.getElementById('gym-exercises-container');
+      if (!gymWorkingSets.length) {
+        container.innerHTML = `<div class="bg-surface border border-line rounded-2xl p-6 text-center text-xs text-zinc-500">No hay ejercicios en este split.</div>`;
+        return;
+      }
+
+      container.innerHTML = gymWorkingSets.map((ex, exIdx) => `
+        <div class="bg-surface border border-line rounded-2xl p-4 space-y-3">
+          <!-- Title -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              ${ex.isCustom ? `
+                <input type="text" value="${escapeHtml(ex.Ejercicio)}" placeholder="Nombre del ejercicio..." onchange="updateExtraExerciseName(${exIdx}, this.value)" class="w-full bg-obsidian border border-line rounded-lg px-2.5 py-1 text-sm font-extrabold text-white focus:border-amberBrand focus:outline-none" />
+              ` : `
+                <h3 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(ex.Ejercicio)}</h3>
+              `}
+              <p class="text-[11px] text-zinc-400 mt-0.5">${ex.Series} series × ${escapeHtml(ex.Reps_Objetivo)} reps · Descanso ${ex.Descanso_Seg || 75}s</p>
+            </div>
+            ${ex.isCustom ? `
+              <button type="button" onclick="removeExtraExercise(${exIdx})" class="shrink-0 w-7 h-7 rounded-lg bg-obsidian border border-line text-zinc-400 hover:text-red-400 text-xs font-bold flex items-center justify-center">✕</button>
+            ` : ''}
+          </div>
+
+          <!-- Technical Note & Last Logged Badge -->
+          <div class="flex flex-wrap items-center gap-2">
+            ${ex.lastLog ? `
+              <span class="px-2 py-0.5 rounded-md bg-zinc-800 border border-line text-[10px] font-bold text-zinc-300 tabular-nums">
+                Último: ${ex.lastLog.Peso_Kg}kg · ${escapeHtml(ex.lastLog.Reps)}
+              </span>
+            ` : ''}
+            <button type="button" onclick="toggleUnilateral(${exIdx})" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border transition active:scale-95 ${
+              ex.isUnilateral
+                ? 'bg-amberBrand/15 text-amberBrand border-amberBrand/40'
+                : 'bg-obsidian text-zinc-400 border-line'
+            }">
+              ${ex.isUnilateral ? '⚡ Unilateral (8-10 reps / más carga)' : 'Bilateral (12-15 reps)'}
+            </button>
+          </div>
+
+          ${ex.Nota_Tecnica ? `<p class="text-[11px] text-zinc-400 bg-obsidian/70 border border-line/60 rounded-xl px-3 py-2 leading-relaxed">${escapeHtml(ex.Nota_Tecnica)}</p>` : ''}
+
+          <!-- Interactive Set Rows -->
+          <div class="space-y-1.5">
+            <div class="grid grid-cols-12 gap-1.5 text-[10px] uppercase tracking-wider font-bold text-zinc-500 px-1">
+              <div class="col-span-2 text-center">Set</div>
+              <div class="col-span-3 text-center">Peso (kg)</div>
+              <div class="col-span-3 text-center">Reps</div>
+              <div class="col-span-2 text-center">RIR</div>
+              <div class="col-span-2 text-center">OK</div>
+            </div>
+            ${ex.sets.map((s, sIdx) => `
+              <div class="grid grid-cols-12 gap-1.5 items-center rounded-xl p-1 transition ${s.done ? 'bg-emeraldBrand/10 border border-emeraldBrand/30' : 'bg-obsidian border border-line/70'}">
+                <div class="col-span-2 text-center text-xs font-extrabold text-zinc-400 tabular-nums">${s.num}</div>
+                <div class="col-span-3">
+                  <input type="number" step="0.5" min="0" value="${s.weight}" onchange="updateSetVal(${exIdx},${sIdx},'weight',this.value)" class="w-full bg-surface border border-line rounded-lg py-1.5 text-center text-xs font-bold text-white tabular-nums focus:border-amberBrand focus:outline-none" />
+                </div>
+                <div class="col-span-3">
+                  <input type="number" min="0" value="${s.reps}" onchange="updateSetVal(${exIdx},${sIdx},'reps',this.value)" class="w-full bg-surface border border-line rounded-lg py-1.5 text-center text-xs font-bold text-white tabular-nums focus:border-amberBrand focus:outline-none" />
+                </div>
+                <div class="col-span-2">
+                  <input type="number" min="0" max="5" value="${s.rir}" onchange="updateSetVal(${exIdx},${sIdx},'rir',this.value)" class="w-full bg-surface border border-line rounded-lg py-1.5 text-center text-xs font-bold text-amberBrand tabular-nums focus:border-amberBrand focus:outline-none" />
+                </div>
+                <div class="col-span-2 flex justify-center">
+                  <button type="button" onclick="toggleSetDone(${exIdx},${sIdx})" class="w-8 h-8 rounded-lg border flex items-center justify-center transition active:scale-90 ${
+                    s.done ? 'bg-emeraldBrand border-emeraldBrand text-black' : 'bg-surface border-zinc-600 text-transparent'
+                  }">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleUnilateral(exIdx) {
+      const ex = gymWorkingSets[exIdx];
+      ex.isUnilateral = !ex.isUnilateral;
+      ex.Modalidad = ex.isUnilateral ? 'Unilateral' : 'Bilateral';
+      if (ex.isUnilateral) {
+        showToast('Modo Unilateral: puedes cargar 14–16 kg en una mancuerna y bajar a 8–10 reps', 'info');
+      }
+      renderGymExercises();
+    }
+
+    function addExtraExercise() {
+      gymWorkingSets.push({
+        uid: Date.now(),
+        Split: activeGymSplit,
+        Ejercicio: 'Ejercicio Extra',
+        Series: 3,
+        Reps_Objetivo: '12-15',
+        Peso_Sugerido: 9.5,
+        Modalidad: 'Bilateral',
+        Descanso_Seg: 75,
+        Nota_Tecnica: '',
+        isUnilateral: false,
+        isCustom: true,
+        lastLog: null,
+        sets: Array.from({ length: 3 }, (_, sIdx) => ({
+          num: sIdx + 1,
+          weight: 9.5,
+          reps: '12',
+          rir: 2,
+          done: false,
+        })),
+      });
+      renderGymExercises();
+      showToast('Ejercicio extra añadido a la sesión', 'info');
+    }
+
+    function updateExtraExerciseName(exIdx, val) {
+      gymWorkingSets[exIdx].Ejercicio = val.trim() || 'Ejercicio Extra';
+    }
+
+    function removeExtraExercise(exIdx) {
+      gymWorkingSets.splice(exIdx, 1);
+      renderGymExercises();
+    }
+
+    function updateSetVal(exIdx, sIdx, field, val) {
+      gymWorkingSets[exIdx].sets[sIdx][field] = val;
+    }
+
+    function toggleSetDone(exIdx, sIdx) {
+      const ex = gymWorkingSets[exIdx];
+      const set = ex.sets[sIdx];
+      set.done = !set.done;
+      renderGymExercises();
+      if (set.done) {
+        openRestTimer(parseInt(ex.Descanso_Seg, 10) || 75);
+      }
+    }
+
+    async function submitGymWorkout() {
+      const btn = document.getElementById('btn-save-gym');
+      const fecha = document.getElementById('gym-date').value || getTodayISO();
+      const semana = parseInt(document.getElementById('gym-week').value, 10) || 1;
+
+      const completedExercises = gymWorkingSets
+        .map(ex => {
+          const doneSets = ex.sets.filter(s => s.done);
+          const targetSets = doneSets.length ? doneSets : ex.sets;
+          return {
+            Fecha: fecha,
+            Semana: semana,
+            Split: activeGymSplit,
+            Ejercicio: ex.Ejercicio,
+            Peso_Kg: parseFloat(targetSets[0]?.weight) || 0,
+            Reps: targetSets.map(s => s.reps).join(','),
+            RIR: parseInt(targetSets[targetSets.length - 1]?.rir, 10) || 2,
+            Modalidad: ex.isUnilateral ? 'Unilateral' : 'Bilateral',
+          };
+        });
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></span> <span>Guardando y analizando...</span>`;
+
+      const res = await postToAppsScript({
+        action: 'log_gym',
+        fecha,
+        semana,
+        split: activeGymSplit,
+        exercises: completedExercises,
+      });
+
+      const feedbackText = res?.feedback || 'Sesión guardada localmente. Conecta tu URL de Apps Script para recibir análisis automático y ajustes de rutina con Gemini IA.';
+      completedExercises.forEach(item => {
+        appState.logPesas.unshift({ ...item, Feedback_IA: feedbackText });
+      });
+
+      const fbBox = document.getElementById('gym-ai-feedback');
+      const fbText = document.getElementById('gym-ai-feedback-text');
+      const fbBadge = document.getElementById('gym-ai-plan-badge');
+      fbBox.classList.remove('hidden');
+      fbText.textContent = feedbackText;
+
+      if (res?.updatedPlanGym && Array.isArray(res.updatedPlanGym)) {
+        appState.planGym = res.updatedPlanGym;
+        fbBadge.classList.remove('hidden');
+        showToast('Coach IA actualizó tu Plan_Gym ✓', 'success');
+      } else {
+        fbBadge.classList.add('hidden');
+        showToast(res ? 'Sesión sincronizada y analizada ✓' : 'Guardado en modo local ✓', 'success');
+      }
+
+      saveLocalState();
+      renderDashboard();
+
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Guardar y Analizar con IA</span>`;
+    }
+
+    // =========================================================================
+    // 8. FLOATING REST TIMER + WEB AUDIO BEEP
+    // =========================================================================
+    function openRestTimer(seconds) {
+      clearInterval(rtInterval);
+      rtTotal = seconds;
+      rtLeft = seconds;
+      rtRunning = true;
+      document.getElementById('floating-timer').classList.remove('hidden');
+      document.getElementById('ft-pause-btn').textContent = 'Pausa';
+      updateFloatingTimerUI();
+      rtInterval = setInterval(tickRestTimer, 1000);
+    }
+
+    function tickRestTimer() {
+      rtLeft--;
+      updateFloatingTimerUI();
+      if (rtLeft <= 0) {
+        clearInterval(rtInterval);
+        rtRunning = false;
+        document.getElementById('ft-pause-btn').textContent = 'Listo';
+        playBeep();
+        showToast('¡Descanso terminado! A darle a la siguiente serie', 'info');
+      }
+    }
+
+    function toggleTimerPause() {
+      if (rtLeft <= 0) {
+        openRestTimer(rtTotal);
+        return;
+      }
+      if (rtRunning) {
+        clearInterval(rtInterval);
+        rtRunning = false;
+        document.getElementById('ft-pause-btn').textContent = 'Seguir';
+      } else {
+        rtRunning = true;
+        document.getElementById('ft-pause-btn').textContent = 'Pausa';
+        rtInterval = setInterval(tickRestTimer, 1000);
+      }
+    }
+
+    function addTimerSeconds(sec) {
+      rtLeft += sec;
+      rtTotal = Math.max(rtTotal, rtLeft);
+      updateFloatingTimerUI();
+    }
+
+    function closeRestTimer() {
+      clearInterval(rtInterval);
+      rtRunning = false;
+      document.getElementById('floating-timer').classList.add('hidden');
+    }
+
+    function updateFloatingTimerUI() {
+      const m = Math.floor(Math.max(0, rtLeft) / 60);
+      const s = Math.max(0, rtLeft) % 60;
+      document.getElementById('ft-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const pct = rtTotal > 0 ? (rtLeft / rtTotal) * 100 : 0;
+      document.getElementById('ft-bar').style.width = `${Math.max(0, pct)}%`;
+    }
+
+    function playBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [0, 0.22].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.2);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 9. TAB 3: CORRER + STRAVA SCREENSHOT OCR
+    // =========================================================================
+    function selectRunType(type) {
+      activeRunType = type;
+      document.querySelectorAll('.run-type-btn').forEach(btn => {
+        const active = btn.dataset.runtype === type;
+        btn.className = `run-type-btn py-2.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
+          active ? 'bg-emeraldBrand text-black border-emeraldBrand' : 'bg-obsidian text-zinc-300 border-line'
+        }`;
+      });
+    }
+
+    function handleStravaFile(e) {
+      const file = e.target.files?.[0];
+      if (file) processStravaImage(file);
+      e.target.value = '';
+    }
+
+    function compressImageToBase64(file, maxWidth = 1024, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processStravaImage(file) {
+      const box = document.getElementById('ocr-preview-box');
+      const imgEl = document.getElementById('ocr-preview-img');
+      const statusEl = document.getElementById('ocr-status-text');
+
+      try {
+        const { dataUrl, base64 } = await compressImageToBase64(file, 1024, 0.78);
+        imgEl.src = dataUrl;
+        box.classList.remove('hidden');
+        statusEl.innerHTML = `<span class="inline-block w-3.5 h-3.5 border-2 border-emeraldBrand border-t-transparent rounded-full animate-spin"></span> Analizando captura con Gemini Vision...`;
+
+        if (!getApiUrl()) {
+          statusEl.innerHTML = `<span class="text-amberBrand">Conecta tu Apps Script en Ajustes para activar OCR real.</span>`;
+          showToast('Captura lista. Configura tu URL de Apps Script para leerla con IA.', 'info');
+          return;
+        }
+
+        const res = await postToAppsScript({
+          action: 'parse_strava_ss',
+          imageBase64: base64,
+          mimeType: 'image/jpeg',
+        });
+
+        if (res && (res.distanceKm || res.durationMin || res.data)) {
+          const d = res.data || res;
+          if (d.date) document.getElementById('run-date').value = d.date;
+          if (d.runType && ['Intervalos', 'Easy Run', 'Long Run'].includes(d.runType)) selectRunType(d.runType);
+          if (d.distanceKm) document.getElementById('run-distance').value = d.distanceKm;
+          if (d.durationMin) document.getElementById('run-duration').value = d.durationMin;
+          if (d.avgHr) document.getElementById('run-hr').value = d.avgHr;
+          recalcPace();
+          statusEl.innerHTML = `<span class="text-emeraldBrand">✓ Datos extraídos de Strava. Revisa y guarda.</span>`;
+          showToast('Screenshot analizado con éxito ✓', 'success');
+        } else {
+          statusEl.innerHTML = `<span class="text-red-400">No se pudieron leer los datos. Intenta con otra captura.</span>`;
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.innerHTML = `<span class="text-red-400">Error procesando la imagen.</span>`;
+      }
+    }
+
+    function recalcPace() {
+      const km = parseFloat(document.getElementById('run-distance').value);
+      const min = parseFloat(document.getElementById('run-duration').value);
+      const out = document.getElementById('run-pace-out');
+      const pill = document.getElementById('run-zone-pill');
+
+      if (!km || km <= 0 || !min || min <= 0) {
+        out.textContent = '--:--';
+        pill.textContent = 'Esperando datos';
+        pill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-300 border border-line';
+        return '--:--';
+      }
+
+      const secPerKm = (min * 60) / km;
+      const pM = Math.floor(secPerKm / 60);
+      const pS = Math.round(secPerKm % 60);
+      const paceStr = `${pS === 60 ? pM + 1 : pM}:${String(pS === 60 ? 0 : pS).padStart(2, '0')}`;
+      out.textContent = paceStr;
+
+      if (secPerKm <= 315) {
+        pill.textContent = 'Intervalos';
+        pill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-red-500/15 text-red-400 border border-red-500/30';
+      } else if (secPerKm <= 365) {
+        pill.textContent = 'Tempo 21K';
+        pill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-amberBrand/15 text-amberBrand border border-amberBrand/30';
+      } else {
+        pill.textContent = 'Zona 2';
+        pill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-emeraldBrand/15 text-emeraldBrand border border-emeraldBrand/30';
+      }
+      return paceStr;
+    }
+
+    function updateKneeUI() {
+      const val = parseInt(document.getElementById('run-knee').value, 10);
+      const num = document.getElementById('knee-num');
+      const badge = document.getElementById('knee-badge');
+      num.textContent = val;
+
+      if (val <= 2) {
+        num.className = 'text-lg font-black tabular-nums text-emeraldBrand';
+        badge.textContent = 'Verde Óptimo';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldBrand/15 text-emeraldBrand border border-emeraldBrand/30';
+      } else if (val <= 5) {
+        num.className = 'text-lg font-black tabular-nums text-amberBrand';
+        badge.textContent = 'Amarillo Precaución';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberBrand/15 text-amberBrand border border-amberBrand/30';
+      } else {
+        num.className = 'text-lg font-black tabular-nums text-red-400';
+        badge.textContent = 'Rojo Alerta';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30';
+      }
+    }
+
+    async function submitRunWorkout() {
+      const km = parseFloat(document.getElementById('run-distance').value);
+      const min = parseFloat(document.getElementById('run-duration').value);
+      if (!km || km <= 0 || !min || min <= 0) {
+        showToast('Ingresa distancia y duración válidas', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-run');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></span> <span>Guardando y analizando...</span>`;
+
+      const paceStr = recalcPace();
+      const runRecord = {
+        Fecha: document.getElementById('run-date').value || getTodayISO(),
+        Semana: appState.config.Semana_Actual || 1,
+        Tipo: activeRunType,
+        Distancia_Km: Number(km.toFixed(2)),
+        Duracion_Min: Number(min.toFixed(1)),
+        Ritmo: paceStr,
+        FC_Promedio: parseInt(document.getElementById('run-hr').value, 10) || '',
+        Rodilla_ITB: parseInt(document.getElementById('run-knee').value, 10) || 0,
+        Notas: document.getElementById('run-notes').value.trim(),
+      };
+
+      const res = await postToAppsScript({ action: 'log_run', run: runRecord });
+      const feedbackText = res?.feedback || 'Corrida registrada localmente. Conecta tu Apps Script para recibir feedback automático del Coach IA.';
+      appState.logCorridas.unshift({ ...runRecord, Feedback_IA: feedbackText });
+
+      const fbBox = document.getElementById('run-ai-feedback');
+      const fbText = document.getElementById('run-ai-feedback-text');
+      const fbBadge = document.getElementById('run-ai-plan-badge');
+      fbBox.classList.remove('hidden');
+      fbText.textContent = feedbackText;
+
+      if (res?.updatedPlanCorridas && Array.isArray(res.updatedPlanCorridas)) {
+        appState.planCorridas = res.updatedPlanCorridas;
+        fbBadge.classList.remove('hidden');
+        showToast('Coach IA ajustó tu Plan_Corridas ✓', 'success');
+      } else {
+        fbBadge.classList.add('hidden');
+        showToast(res ? 'Corrida sincronizada y analizada ✓' : 'Guardado en modo local ✓', 'success');
+      }
+
+      saveLocalState();
+      renderDashboard();
+      document.getElementById('run-distance').value = '';
+      document.getElementById('run-duration').value = '';
+      document.getElementById('run-hr').value = '';
+      document.getElementById('run-notes').value = '';
+      recalcPace();
+
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Guardar y Analizar con IA</span>`;
+    }
+
+    // =========================================================================
+    // 10. TAB 4: COACH IA (CHAT INTEGRADO)
+    // =========================================================================
+    function loadChatHistory() {
+      try {
+        const raw = localStorage.getItem(LS_CHAT);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [{
+        role: 'assistant',
+        text: '¡Qué onda! Soy tu Coach IA Híbrido. Tengo acceso a tu plan de pesas (Bywell + 19kg) y tu ruta al 21K (5 Dic 2027). ¿Qué ajustamos hoy?',
+        updatedPlan: false,
+      }];
+    }
+
+    function saveChatHistory() {
+      localStorage.setItem(LS_CHAT, JSON.stringify(chatHistory.slice(-25)));
+    }
+
+    function clearChat() {
+      chatHistory = [{ role: 'assistant', text: 'Chat reiniciado. ¿En qué te ayudo hoy?', updatedPlan: false }];
+      saveChatHistory();
+      renderChat();
+    }
+
+    function renderChat() {
+      const feed = document.getElementById('chat-messages');
+      feed.innerHTML = chatHistory.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+              isUser
+                ? 'bg-emeraldBrand text-black font-semibold rounded-br-sm'
+                : 'bg-surface border border-line text-zinc-200 rounded-bl-sm'
+            }">
+              <div class="whitespace-pre-line">${escapeHtml(m.text)}</div>
+              ${m.updatedPlan ? `
+                <div class="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emeraldBrand text-black text-[10px] font-extrabold">
+                  ✓ Plan actualizado en Google Sheets
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function sendQuickChip(text) {
+      document.getElementById('chat-input').value = text;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      input.value = '';
+      chatHistory.push({ role: 'user', text: msg });
+      renderChat();
+
+      const btn = document.getElementById('chat-send-btn');
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      const res = await postToAppsScript({
+        action: 'chat_coach',
+        message: msg,
+        history: chatHistory.slice(-8).map(h => ({ role: h.role, text: h.text })),
+      });
+
+      let planChanged = false;
+      if (res?.updatedPlanGym && Array.isArray(res.updatedPlanGym)) {
+        appState.planGym = res.updatedPlanGym;
+        planChanged = true;
+      }
+      if (res?.updatedPlanCorridas && Array.isArray(res.updatedPlanCorridas)) {
+        appState.planCorridas = res.updatedPlanCorridas;
+        planChanged = true;
+      }
+      if (planChanged) {
+        saveLocalState();
+        renderDashboard();
+        selectGymSplit(activeGymSplit);
+      }
+
+      const replyText = res?.reply || 'Modo Offline activo. Conecta tu URL de Google Apps Script en Ajustes para chatear en vivo con Gemini IA y modificar tu Google Sheet automáticamente.';
+      chatHistory.push({ role: 'assistant', text: replyText, updatedPlan: planChanged });
+      saveChatHistory();
+      renderChat();
+
+      btn.disabled = false;
+      btn.textContent = 'Enviar';
+    }
+
+    // =========================================================================
+    // 11. TAB 5: PROGRESO (CHARTS, HISTORY, EXPORT)
+    // =========================================================================
+    function renderProgressTab() {
+      renderCharts();
+      renderHistoryList();
+    }
+
+    function renderCharts() {
+      // 1. Weekly Km vs Target
+      const kmByWeek = {};
+      appState.logCorridas.forEach(r => {
+        const w = `Sem ${r.Semana || 1}`;
+        kmByWeek[w] = (kmByWeek[w] || 0) + (parseFloat(r.Distancia_Km) || 0);
+      });
+      const wLabels = Object.keys(kmByWeek).length ? Object.keys(kmByWeek) : ['Sem 1'];
+      const wValues = Object.keys(kmByWeek).length ? Object.values(kmByWeek).map(v => Number(v.toFixed(1))) : [0];
+      const targetKm = appState.config.Meta_Km_Semanal || 22;
+
+      if (chartWeeklyKm) chartWeeklyKm.destroy();
+      chartWeeklyKm = new Chart(document.getElementById('chart-weekly-km').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: wLabels,
+          datasets: [
+            {
+              label: 'Km Reales',
+              data: wValues,
+              backgroundColor: '#10B981',
+              borderRadius: 6,
+            },
+            {
+              label: 'Meta Semanal',
+              data: wLabels.map(() => targetKm),
+              type: 'line',
+              borderColor: '#F59E0B',
+              borderDash: [5, 5],
+              borderWidth: 2,
+              pointRadius: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#A1A1AA', font: { size: 10 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#71717A', font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#27272A' }, ticks: { color: '#71717A', font: { size: 10 } } },
+          },
+        },
+      });
+
+      // 2. Knee / ITB Trend
+      const recentRuns = [...appState.logCorridas].slice(0, 10).reverse();
+      const kLabels = recentRuns.length ? recentRuns.map(r => (r.Fecha || '').slice(5)) : ['--'];
+      const kValues = recentRuns.length ? recentRuns.map(r => parseInt(r.Rodilla_ITB, 10) || 0) : [0];
+
+      if (chartKnee) chartKnee.destroy();
+      chartKnee = new Chart(document.getElementById('chart-knee-trend').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: kLabels,
+          datasets: [{
+            label: 'Molestia Rodilla/ITB',
+            data: kValues,
+            borderColor: '#F59E0B',
+            backgroundColor: 'rgba(245, 158, 11, 0.12)',
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+            pointBackgroundColor: kValues.map(v => v <= 2 ? '#10B981' : v <= 5 ? '#F59E0B' : '#EF4444'),
+            pointRadius: 4.5,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#71717A', font: { size: 10 } } },
+            y: { min: 0, max: 10, grid: { color: '#27272A' }, ticks: { stepSize: 2, color: '#71717A', font: { size: 10 } } },
+          },
+        },
+      });
+    }
+
+    function setHistoryFilter(f) {
+      historyFilter = f;
+      document.querySelectorAll('.hfilter-btn').forEach(btn => {
+        const active = btn.dataset.hfilter === f;
+        btn.className = `hfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+          active ? 'bg-zinc-800 text-white' : 'text-zinc-400'
+        }`;
+      });
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-container');
+      let items = [];
+      if (historyFilter === 'all' || historyFilter === 'run') {
+        items = items.concat(appState.logCorridas.map(r => ({ _kind: 'run', ...r })));
+      }
+      if (historyFilter === 'all' || historyFilter === 'gym') {
+        items = items.concat(appState.logPesas.map(g => ({ _kind: 'gym', ...g })));
+      }
+      items.sort((a, b) => String(b.Fecha || '').localeCompare(String(a.Fecha || '')));
+
+      if (!items.length) {
+        container.innerHTML = `<div class="bg-surface border border-line rounded-2xl p-6 text-center text-xs text-zinc-500">Sin registros todavía.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.slice(0, 25).map(it => {
+        if (it._kind === 'run') {
+          const k = parseInt(it.Rodilla_ITB, 10) || 0;
+          const kColor = k <= 2 ? 'text-emeraldBrand' : k <= 5 ? 'text-amberBrand' : 'text-red-400';
+          return `
+            <div class="bg-surface border border-line rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emeraldBrand/15 text-emeraldBrand">CORRIDA</span>
+                  <span class="text-xs font-bold text-white">${escapeHtml(it.Tipo)}</span>
+                </div>
+                <span class="text-[11px] text-zinc-500 tabular-nums">${escapeHtml(it.Fecha)}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 bg-obsidian rounded-xl p-2 text-center border border-line">
+                <div><span class="block text-[10px] text-zinc-500">Km</span><span class="text-xs font-extrabold text-emeraldBrand tabular-nums">${it.Distancia_Km}</span></div>
+                <div><span class="block text-[10px] text-zinc-500">Ritmo</span><span class="text-xs font-extrabold text-white tabular-nums">${escapeHtml(it.Ritmo)}/km</span></div>
+                <div><span class="block text-[10px] text-zinc-500">Rodilla</span><span class="text-xs font-extrabold tabular-nums ${kColor}">${k}/10</span></div>
+              </div>
+              ${it.Feedback_IA ? `<p class="text-[11px] text-zinc-400 bg-obsidian/60 rounded-lg px-2.5 py-1.5 border border-line/50"><b class="text-emeraldBrand">✦ IA:</b> ${escapeHtml(it.Feedback_IA)}</p>` : ''}
+            </div>
+          `;
+        } else {
+          return `
+            <div class="bg-surface border border-line rounded-2xl p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amberBrand/15 text-amberBrand">GYM</span>
+                  <span class="text-xs font-bold text-white truncate max-w-[170px]">${escapeHtml(it.Ejercicio)}</span>
+                </div>
+                <span class="text-[11px] text-zinc-500 tabular-nums">${escapeHtml(it.Fecha)}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-zinc-300">
+                <span>${escapeHtml(it.Split)} · ${escapeHtml(it.Modalidad || 'Bilateral')}</span>
+                <span class="font-bold text-amberBrand tabular-nums">${it.Peso_Kg}kg · [${escapeHtml(it.Reps)}] · RIR ${it.RIR ?? '-'}</span>
+              </div>
+              ${it.Feedback_IA ? `<p class="text-[11px] text-zinc-400 bg-obsidian/60 rounded-lg px-2.5 py-1.5 border border-line/50"><b class="text-emeraldBrand">✦ IA:</b> ${escapeHtml(it.Feedback_IA)}</p>` : ''}
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function exportBackup(format) {
+      let content = '';
+      let mime = 'application/json';
+      const filename = `hybrid21k_os_backup_${getTodayISO()}.${format}`;
+
+      if (format === 'json') {
+        content = JSON.stringify(appState, null, 2);
+      } else {
+        mime = 'text/csv;charset=utf-8;';
+        const rows = ['Tipo,Fecha,Detalle,Valor1,Valor2,Rodilla_RIR'];
+        appState.logCorridas.forEach(r => rows.push(`Corrida,${r.Fecha},"${r.Tipo}",${r.Distancia_Km}km,${r.Ritmo}/km,Rodilla:${r.Rodilla_ITB}`));
+        appState.logPesas.forEach(g => rows.push(`Gym,${g.Fecha},"${g.Ejercicio}",${g.Peso_Kg}kg,"${g.Reps}",RIR:${g.RIR}`));
+        content = rows.join('\n');
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Backup ${format.toUpperCase()} descargado ✓`, 'success');
+    }
+
+    // =========================================================================
+    // 12. UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      const style =
+        type === 'success' ? 'bg-emerald-950/95 border-emeraldBrand/50 text-emerald-200' :
+        type === 'error' ? 'bg-red-950/95 border-red-500/50 text-red-200' :
+        'bg-surfaceLight/95 border-line text-zinc-100';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs font-bold text-center shadow-2xl backdrop-blur-md animate-view ${style}`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
