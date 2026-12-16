@@ -209,6 +209,8 @@
     .btn-amber { background: var(--amber); color: #111; }
     .btn-green { background: var(--green); color: #052e16; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger-soft { background: var(--red-dim); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 9px; }
 
     /* Day Strip */
     .day-strip {
@@ -222,6 +224,7 @@
       margin-bottom: 14px;
     }
     .day-btn {
+      position: relative;
       background: transparent;
       border: 1px solid transparent;
       border-radius: 11px;
@@ -240,6 +243,29 @@
       border-color: #3f4454;
       color: var(--text);
     }
+    .day-today-tag {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--green);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    /* Completed Banner in Gym */
+    .completed-banner {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .completed-banner-title { font-size: 14px; font-weight: 800; color: #34d399; }
+    .completed-banner-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
 
     /* Exercise summary list on Hoy */
     .ex-summary-row {
@@ -290,8 +316,13 @@
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
     }
     .seg-btn.active { background: var(--amber); color: #111; }
+    .seg-sub { font-size: 10px; opacity: 0.85; font-weight: 800; }
 
     /* Gym Exercise Card */
     .ex-card {
@@ -388,6 +419,31 @@
       background: var(--green);
       border-color: var(--green);
       color: #052e16;
+    }
+
+    /* Intervals Table in Correr */
+    .intervals-box {
+      background: #0f1014;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .interval-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 76px 32px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .interval-summary-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #34d399;
+      font-weight: 700;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
     }
 
     /* Forms */
@@ -635,8 +691,21 @@
       padding: 10px 0;
       border-bottom: 1px solid rgba(255,255,255,0.06);
       font-size: 13px;
+      gap: 10px;
     }
     .log-row:last-child { border-bottom: none; }
+    .del-btn {
+      background: transparent;
+      border: 1px solid rgba(239,68,68,0.35);
+      color: #f87171;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .del-btn:hover { background: var(--red-dim); }
     .progress-track {
       width: 100%;
       height: 10px;
@@ -704,23 +773,42 @@
     <!-- VIEW 2: GYM -->
     <section id="view-gym" class="view">
       <div class="seg-tabs">
-        <button class="seg-btn active" data-split-day="Lunes" onclick="selectGymDay('Lunes')">Lun · Empuje</button>
-        <button class="seg-btn" data-split-day="Miercoles" onclick="selectGymDay('Miercoles')">Mié · Pierna</button>
-        <button class="seg-btn" data-split-day="Viernes" onclick="selectGymDay('Viernes')">Vie · Jalón</button>
+        <button class="seg-btn active" data-split-day="Lunes" onclick="selectGymDay('Lunes')">
+          <span>Lun · Empuje</span>
+          <span id="badge-Lunes" class="seg-sub"></span>
+        </button>
+        <button class="seg-btn" data-split-day="Miercoles" onclick="selectGymDay('Miercoles')">
+          <span>Mié · Pierna</span>
+          <span id="badge-Miercoles" class="seg-sub"></span>
+        </button>
+        <button class="seg-btn" data-split-day="Viernes" onclick="selectGymDay('Viernes')">
+          <span>Vie · Jalón</span>
+          <span id="badge-Viernes" class="seg-sub"></span>
+        </button>
       </div>
 
-      <div id="gymList"></div>
-
-      <button class="btn btn-ghost" style="margin-bottom: 12px;" onclick="addExtraExercise()">+ Añadir ejercicio extra</button>
-
-      <div class="card">
-        <div class="field" style="margin-bottom: 0;">
-          <label for="gymNotes">Notas de la sesión (fatiga, técnica, sensaciones)</label>
-          <textarea id="gymNotes" class="input" rows="2" placeholder="Ej: El remo ya se sintió ligero en 15 reps..."></textarea>
+      <div id="gymCompletedBanner" class="completed-banner" style="display:none;">
+        <div>
+          <div id="gymCompletedTitle" class="completed-banner-title">✓ Sesión completada hoy</div>
+          <div id="gymCompletedSub" class="completed-banner-sub">Registrada en tu bitácora. ¿Marcaste por accidente o quieres repetir?</div>
         </div>
+        <button class="btn btn-ghost btn-sm" onclick="reopenGymSession()">Editar / Repetir</button>
       </div>
 
-      <button id="btnSaveGym" class="btn btn-amber" onclick="saveGymSession()">Guardar Sesión en Sheets + Coach IA</button>
+      <div id="gymEditorContainer">
+        <div id="gymList"></div>
+
+        <button class="btn btn-ghost" style="margin-bottom: 12px;" onclick="addExtraExercise()">+ Añadir ejercicio extra</button>
+
+        <div class="card">
+          <div class="field" style="margin-bottom: 0;">
+            <label for="gymNotes">Notas de la sesión (fatiga, técnica, sensaciones)</label>
+            <textarea id="gymNotes" class="input" rows="2" placeholder="Ej: El remo ya se sintió ligero en 15 reps..."></textarea>
+          </div>
+        </div>
+
+        <button id="btnSaveGym" class="btn btn-amber" onclick="saveGymSession()">Guardar Sesión en Sheets + Coach IA</button>
+      </div>
 
       <div id="gymAiCard" class="ai-card" style="display:none;">
         <div class="ai-card-title">✦ FEEDBACK DEL COACH IA</div>
@@ -740,7 +828,7 @@
 
         <label class="upload-zone" for="stravaFileInput" style="display:block;">
           <div id="ocrStatusText" style="font-weight: 700; font-size: 14px; color: #34d399;">📸 Importar Screenshot de Strava (IA Vision)</div>
-          <div style="font-size: 12px; color: var(--muted); margin-top: 3px;">Toca para elegir captura de tu galería o PC</div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 3px;">Soporta tiradas, ritmos y gráficas/vueltas de intervalos</div>
           <img id="stravaPreview" class="upload-preview" alt="Vista previa Strava" />
           <input id="stravaFileInput" type="file" accept="image/*" style="display:none;" onchange="handleStravaUpload(event)" />
         </label>
@@ -752,7 +840,7 @@
           </div>
           <div class="field">
             <label for="runType">Tipo de sesión</label>
-            <select id="runType" class="input">
+            <select id="runType" class="input" onchange="toggleIntervalsSection()">
               <option value="Easy Run">Easy Run</option>
               <option value="Intervalos">Intervalos</option>
               <option value="Long Run">Long Run</option>
@@ -760,21 +848,37 @@
           </div>
         </div>
 
+        <!-- SECCIÓN EXCLUSIVA DE INTERVALOS -->
+        <div id="intervalsSection" class="intervals-box" style="display:none;">
+          <div class="row-between" style="margin-bottom: 8px;">
+            <div style="font-weight: 800; font-size: 13px; color: #fbbf24;">⚡ Desglose por Intervalo</div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="addIntervalRow()">+ Intervalo</button>
+          </div>
+          <div style="display:grid; grid-template-columns:44px 1fr 1fr 76px 32px; gap:6px; font-size:10px; font-weight:700; color:var(--muted); text-align:center; margin-bottom:4px;">
+            <span>REP</span><span>DIST (M)</span><span>TIEMPO/RITMO</span><span>DESC (S)</span><span></span>
+          </div>
+          <div id="intervalsRows"></div>
+          <div class="interval-summary-strip">
+            <span id="intSummaryTotal">0 reps · 0 m efectivos</span>
+            <span id="intSummaryAvg">Ritmo prom: --</span>
+          </div>
+        </div>
+
         <div class="form-grid">
           <div class="field">
-            <label for="runDist">Distancia (km)</label>
+            <label for="runDist">Distancia total (km)</label>
             <input id="runDist" type="number" step="0.01" class="input" placeholder="Ej: 12.0" />
           </div>
           <div class="field">
-            <label for="runTime">Tiempo total (min)</label>
-            <input id="runTime" type="number" step="0.1" class="input" placeholder="Ej: 76.5" />
+            <label for="runTime">Tiempo (min o M:SS)</label>
+            <input id="runTime" type="text" class="input" placeholder="Ej: 76.5 o 6:16" />
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field">
             <label for="runPace">Ritmo prom (/km)</label>
-            <input id="runPace" type="text" class="input" placeholder="Ej: 6:22 /km" />
+            <input id="runPace" type="text" class="input" placeholder="Ej: 3:52 /km" />
           </div>
           <div class="field">
             <label for="runHr">FC prom (bpm)</label>
@@ -791,8 +895,8 @@
         </div>
 
         <div class="field">
-          <label for="runNotes">Notas de la corrida</label>
-          <textarea id="runNotes" class="input" rows="2" placeholder="Sensaciones, clima, terreno, cadencia..."></textarea>
+          <label for="runNotes">Notas / Parciales de la corrida</label>
+          <textarea id="runNotes" class="input" rows="2" placeholder="Sensaciones, parciales por intervalo, terreno..."></textarea>
         </div>
 
         <button id="btnSaveRun" class="btn btn-green" onclick="saveRunSession()">Guardar Corrida + Análisis IA</button>
@@ -858,12 +962,18 @@
       </div>
 
       <div class="card">
-        <div style="font-weight: 800; font-size: 14.5px; margin-bottom: 10px;">Últimas Corridas Registradas</div>
+        <div class="row-between" style="margin-bottom: 10px;">
+          <div style="font-weight: 800; font-size: 14.5px;">Últimas Corridas Registradas</div>
+          <span style="font-size:11px; color:var(--muted);">Toca 🗑 para borrar prueba</span>
+        </div>
         <div id="histRunsList"></div>
       </div>
 
       <div class="card">
-        <div style="font-weight: 800; font-size: 14.5px; margin-bottom: 10px;">Últimos Registros de Pesas</div>
+        <div class="row-between" style="margin-bottom: 10px;">
+          <div style="font-weight: 800; font-size: 14.5px;">Últimos Registros de Pesas</div>
+          <span style="font-size:11px; color:var(--muted);">Toca 🗑 para borrar prueba</span>
+        </div>
         <div id="histGymList"></div>
       </div>
     </section>
@@ -964,12 +1074,19 @@
       log_corridas: []
     };
 
-    let selectedDayKey = getTodayKey();
-    let selectedGymDay = ['Lunes', 'Miercoles', 'Viernes'].includes(selectedDayKey) ? selectedDayKey : 'Lunes';
+    const todayRealKey = getTodayKey();
+    let selectedDayKey = todayRealKey;
+    let selectedGymDay = ['Lunes', 'Miercoles', 'Viernes'].includes(todayRealKey) ? todayRealKey : 'Lunes';
+    let gymForceEditByDay = { Lunes: false, Miercoles: false, Viernes: false };
     let gymSessionDraft = {};
     let extraExercisesByDay = { Lunes: [], Miercoles: [], Viernes: [] };
+    let intervalRows = [
+      { dist_m: 400, pace_or_time: '3:50 /km', rest_s: 90 },
+      { dist_m: 400, pace_or_time: '3:52 /km', rest_s: 90 },
+      { dist_m: 400, pace_or_time: '3:50 /km', rest_s: 90 },
+      { dist_m: 400, pace_or_time: '3:48 /km', rest_s: 90 }
+    ];
     let chatHistory = [];
-    let isOnline = false;
 
     // Rest Timer
     let timerInterval = null;
@@ -980,12 +1097,26 @@
       return (localStorage.getItem(STORAGE_KEY_URL) || '').trim();
     }
 
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getSpanishDayName() {
+      const daysEs = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+      return daysEs[new Date().getDay()];
+    }
+
     function normalizeDay(str) {
       return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
     }
 
     function getTodayKey() {
-      const idx = new Date().getDay(); // 0 Sun .. 6 Sat
+      const idx = new Date().getDay();
       const map = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
       return map[idx];
     }
@@ -1009,28 +1140,20 @@
       const label = document.getElementById('statusLabel');
       pill.className = 'status-pill ' + mode;
       if (mode === 'online') {
-        isOnline = true;
         dot.className = 'dot';
         label.textContent = 'Online';
       } else if (mode === 'syncing') {
         dot.className = 'dot amber';
         label.textContent = 'Sincronizando...';
       } else {
-        isOnline = false;
         dot.className = 'dot muted';
         label.textContent = 'Offline';
       }
     }
 
-    /**
-     * POST seguro para Google Apps Script SIN preflight CORS:
-     * usa Content-Type: text/plain;charset=utf-8 para que el navegador no envíe OPTIONS.
-     */
     async function postToAppsScript(payload) {
       const url = getApiUrl();
-      if (!url) {
-        throw new Error('NO_URL');
-      }
+      if (!url) throw new Error('NO_URL');
       setConnectionStatus('syncing');
       try {
         const res = await fetch(url, {
@@ -1043,11 +1166,11 @@
         let data;
         try {
           data = JSON.parse(text);
-        } catch (parseErr) {
-          throw new Error('Respuesta no válida de Apps Script (revisa que la implementación tenga acceso "Cualquiera").');
+        } catch (_) {
+          throw new Error('Respuesta no válida de Apps Script.');
         }
         if (data.ok === false) {
-          throw new Error(data.error || 'Error interno en Google Apps Script.');
+          throw new Error(data.error || 'Error en Google Apps Script.');
         }
         setConnectionStatus('online');
         return data;
@@ -1092,6 +1215,18 @@
       renderAll();
     }
 
+    function isGymDayCompletedToday(gymDayKey) {
+      const todayStr = getLocalDateStr(0);
+      const splitMap = { Lunes: 'empuje', Miercoles: 'pierna', Viernes: 'jalon' };
+      const targetSplitPart = splitMap[gymDayKey] || normalizeDay(gymDayKey);
+      return (appState.log_pesas || []).some(row => {
+        const rowDate = String(row.fecha || '').slice(0, 10);
+        const rowSplit = normalizeDay(row.split || '');
+        const rowDia = normalizeDay(row.dia || '');
+        return rowDate === todayStr && (rowSplit.includes(targetSplitPart) || rowDia === normalizeDay(gymDayKey));
+      });
+    }
+
     /* ========= RENDERING ========= */
     function renderAll() {
       renderCountdown();
@@ -1106,7 +1241,7 @@
       const target = new Date(targetStr + 'T07:00:00');
       const now = new Date();
       const diffDays = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
-      document.getElementById('countdownText').textContent = `${diffDays} días para 21K · 5 Dic 2027`;
+      document.getElementById('countdownText').textContent = `${diffDays} días para 21K · Hoy ${getSpanishDayName()}`;
       document.getElementById('progDaysPill').textContent = `${diffDays} días`;
 
       const start = new Date('2026-12-21T00:00:00');
@@ -1121,28 +1256,32 @@
       const bloque = getPerfilVal('bloque_actual', 'Bloque 1: Base Híbrida');
       document.getElementById('blockBadge').textContent = `${bloque} · Sem ${semana}`;
 
-      // Day strip
       const strip = document.getElementById('dayStrip');
-      strip.innerHTML = DAYS_META.map(d => `
-        <button class="day-btn ${d.key === selectedDayKey ? 'active' : ''}" onclick="selectHoyDay('${d.key}')">
-          <span>${d.short}</span>
-          <span class="dot ${d.dot}"></span>
-        </button>
-      `).join('');
+      strip.innerHTML = DAYS_META.map(d => {
+        const isToday = d.key === todayRealKey;
+        return `
+          <button class="day-btn ${d.key === selectedDayKey ? 'active' : ''}" onclick="selectHoyDay('${d.key}')">
+            <span>${d.short}</span>
+            <span class="dot ${d.dot}"></span>
+            <span class="day-today-tag">${isToday ? 'HOY' : '&nbsp;'}</span>
+          </button>
+        `;
+      }).join('');
 
-      // Today card
       const card = document.getElementById('todayCard');
       const cta = document.getElementById('todayCta');
       const dayMeta = DAYS_META.find(d => d.key === selectedDayKey);
+      const todayTagLabel = selectedDayKey === todayRealKey ? `HOY · ${selectedDayKey.toUpperCase()}` : selectedDayKey.toUpperCase();
 
       if (dayMeta.type === 'gym') {
         const exs = (appState.plan_gym || []).filter(e => normalizeDay(e.dia) === normalizeDay(selectedDayKey))
           .sort((a, b) => Number(a.orden) - Number(b.orden));
         const splitName = exs[0] ? exs[0].split : 'Fuerza';
+        const doneToday = isGymDayCompletedToday(selectedDayKey);
         card.innerHTML = `
           <div class="row-between" style="margin-bottom:8px;">
-            <span class="pill amber">FUERZA · ${escapeHtml(splitName)}</span>
-            <span style="font-size:11.5px; color:var(--muted); font-weight:700; text-transform:uppercase;">${selectedDayKey}</span>
+            <span class="pill ${doneToday ? 'green' : 'amber'}">${doneToday ? '✓ COMPLETADA HOY' : 'FUERZA · ' + escapeHtml(splitName)}</span>
+            <span style="font-size:11.5px; color:var(--muted); font-weight:700;">${todayTagLabel}</span>
           </div>
           <div style="font-size:22px; font-weight:900; margin-bottom:2px;">${escapeHtml(splitName)}</div>
           <div style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">${exs.length} ejercicios programados en tu plan activo</div>
@@ -1155,8 +1294,8 @@
             `).join('')}
           </div>
         `;
-        cta.className = 'btn btn-amber';
-        cta.textContent = `Abrir Logger: ${splitName} →`;
+        cta.className = doneToday ? 'btn btn-ghost' : 'btn btn-amber';
+        cta.textContent = doneToday ? `Ver / Editar ${splitName} →` : `Abrir Logger: ${splitName} →`;
       } else if (dayMeta.type === 'run') {
         const runPlan = (appState.plan_corridas || []).find(r => Number(r.semana) === semana && normalizeDay(r.dia) === normalizeDay(selectedDayKey))
           || (appState.plan_corridas || []).find(r => normalizeDay(r.dia) === normalizeDay(selectedDayKey));
@@ -1164,7 +1303,7 @@
           card.innerHTML = `
             <div class="row-between" style="margin-bottom:8px;">
               <span class="pill green">RUNNING · ${escapeHtml(runPlan.tipo)}</span>
-              <span style="font-size:11.5px; color:var(--muted); font-weight:700; text-transform:uppercase;">${selectedDayKey}</span>
+              <span style="font-size:11.5px; color:var(--muted); font-weight:700;">${todayTagLabel}</span>
             </div>
             <div style="font-size:24px; font-weight:900; margin-bottom:4px;">${runPlan.distancia_objetivo_km} km · ${escapeHtml(runPlan.tipo)}</div>
             <div style="font-size:13px; color:#34d399; font-weight:700; margin-bottom:10px;">Ritmo objetivo: ${escapeHtml(runPlan.ritmo_objetivo)}</div>
@@ -1179,16 +1318,15 @@
         card.innerHTML = `
           <div class="row-between" style="margin-bottom:8px;">
             <span class="pill neutral">RECUPERACIÓN</span>
-            <span style="font-size:11.5px; color:var(--muted); font-weight:700;">SÁBADO</span>
+            <span style="font-size:11.5px; color:var(--muted); font-weight:700;">${todayTagLabel}</span>
           </div>
           <div style="font-size:22px; font-weight:900; margin-bottom:6px;">Descanso Activo y Movilidad</div>
-          <div style="font-size:13px; color:var(--muted);">Camina ligero, estira cadera/ITB y prepara piernas para el Long Run del domingo.</div>
+          <div style="font-size:13px; color:var(--muted);">Camina ligero, estira cadera/ITB y prepara piernas para la siguiente sesión.</div>
         `;
         cta.className = 'btn btn-ghost';
         cta.textContent = 'Hablar con Coach IA →';
       }
 
-      // Stats
       const totalKm = (appState.log_corridas || []).reduce((acc, r) => acc + (Number(r.distancia_km) || 0), 0);
       const uniqueGymDates = new Set((appState.log_pesas || []).map(p => String(p.fecha || '').slice(0, 10) + '_' + (p.split || ''))).size;
       document.getElementById('statKm').textContent = totalKm.toFixed(1);
@@ -1223,9 +1361,6 @@
     /* ========= GYM VIEW ========= */
     function selectGymDay(day) {
       selectedGymDay = day;
-      document.querySelectorAll('.seg-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.splitDay === day);
-      });
       renderGym();
     }
 
@@ -1256,8 +1391,29 @@
 
     function renderGym() {
       document.querySelectorAll('.seg-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.splitDay === selectedGymDay);
+        const dKey = b.dataset.splitDay;
+        b.classList.toggle('active', dKey === selectedGymDay);
+        const badgeEl = document.getElementById('badge-' + dKey);
+        if (badgeEl) {
+          badgeEl.textContent = isGymDayCompletedToday(dKey) ? '✓ Hecho hoy' : '';
+        }
       });
+
+      const doneToday = isGymDayCompletedToday(selectedGymDay);
+      const banner = document.getElementById('gymCompletedBanner');
+      const editor = document.getElementById('gymEditorContainer');
+
+      if (doneToday && !gymForceEditByDay[selectedGymDay]) {
+        banner.style.display = 'flex';
+        editor.style.display = 'none';
+        document.getElementById('gymCompletedTitle').textContent = `✓ ${selectedGymDay} ya está registrado hoy`;
+        document.getElementById('gymCompletedSub').textContent = 'Sesión guardada. Si marcaste por accidente o quieres registrar otra ronda, toca "Editar / Repetir".';
+        return;
+      }
+
+      banner.style.display = 'none';
+      editor.style.display = 'block';
+
       const list = document.getElementById('gymList');
       const exs = getExercisesForGymDay(selectedGymDay);
 
@@ -1287,6 +1443,20 @@
           </div>
         `;
       }).join('');
+    }
+
+    function reopenGymSession() {
+      gymForceEditByDay[selectedGymDay] = true;
+      renderGym();
+    }
+
+    function resetGymDraftForDay(dayKey) {
+      const exs = getExercisesForGymDay(dayKey);
+      exs.forEach(ex => {
+        delete gymSessionDraft[ex.id];
+        initDraftForExercise(ex);
+      });
+      document.getElementById('gymNotes').value = '';
     }
 
     function toggleExMode(exId) {
@@ -1330,8 +1500,9 @@
 
     async function saveGymSession() {
       const btn = document.getElementById('btnSaveGym');
-      const exs = getExercisesForGymDay(selectedGymDay);
-      const splitName = exs[0] ? exs[0].split : selectedGymDay;
+      const dayBeingSaved = selectedGymDay;
+      const exs = getExercisesForGymDay(dayBeingSaved);
+      const splitName = exs[0] ? exs[0].split : dayBeingSaved;
       const exercisesPayload = exs.map(ex => {
         const d = initDraftForExercise(ex);
         const doneSets = d.sets.filter(s => s.done);
@@ -1351,7 +1522,8 @@
 
       const payload = {
         action: 'save_gym',
-        fecha: new Date().toISOString().slice(0, 10),
+        fecha: getLocalDateStr(0),
+        dia: dayBeingSaved,
         semana: Number(getPerfilVal('semana_actual', 1)),
         bloque: getPerfilVal('bloque_actual', 'Bloque 1: Base Híbrida'),
         split: splitName,
@@ -1366,10 +1538,12 @@
 
       try {
         const res = await postToAppsScript(payload);
+        gymForceEditByDay[dayBeingSaved] = false;
+        resetGymDraftForDay(dayBeingSaved);
         applyServerState(res);
         aiCard.style.display = 'block';
         aiText.textContent = res.feedback_ia || 'Sesión guardada en Google Sheets ✓';
-        showToast(res.plan_updated ? 'Guardado + Plan actualizado por la IA ✓' : 'Sesión guardada en Google Sheets ✓');
+        showToast(`${dayBeingSaved} marcado como completado ✓`);
       } catch (err) {
         aiCard.style.display = 'block';
         if (err.message === 'NO_URL') {
@@ -1385,7 +1559,79 @@
       }
     }
 
-    /* ========= RUNNING & STRAVA OCR ========= */
+    /* ========= RUNNING, INTERVALS & STRAVA OCR ========= */
+    function toggleIntervalsSection() {
+      const typeVal = document.getElementById('runType').value;
+      const box = document.getElementById('intervalsSection');
+      box.style.display = typeVal === 'Intervalos' ? 'block' : 'none';
+      if (typeVal === 'Intervalos') renderIntervalRows();
+    }
+
+    function renderIntervalRows() {
+      const container = document.getElementById('intervalsRows');
+      container.innerHTML = intervalRows.map((row, idx) => `
+        <div class="interval-row">
+          <div style="text-align:center; font-size:12px; font-weight:800; color:var(--muted);">#${idx + 1}</div>
+          <input class="set-input" type="number" step="50" value="${row.dist_m}" placeholder="400m" onchange="updateIntervalRow(${idx}, 'dist_m', this.value)" />
+          <input class="set-input" type="text" value="${escapeHtml(String(row.pace_or_time))}" placeholder="3:50 /km" onchange="updateIntervalRow(${idx}, 'pace_or_time', this.value)" />
+          <input class="set-input" type="number" step="15" value="${row.rest_s}" placeholder="90s" onchange="updateIntervalRow(${idx}, 'rest_s', this.value)" />
+          <button type="button" class="del-btn" style="padding:6px;" onclick="removeIntervalRow(${idx})">✕</button>
+        </div>
+      `).join('');
+      recalcIntervalsSummary();
+    }
+
+    function addIntervalRow(preset = null) {
+      const last = intervalRows[intervalRows.length - 1] || { dist_m: 400, pace_or_time: '3:50 /km', rest_s: 90 };
+      intervalRows.push(preset || { dist_m: last.dist_m, pace_or_time: last.pace_or_time, rest_s: last.rest_s });
+      renderIntervalRows();
+    }
+
+    function removeIntervalRow(idx) {
+      if (intervalRows.length <= 1) return;
+      intervalRows.splice(idx, 1);
+      renderIntervalRows();
+    }
+
+    function updateIntervalRow(idx, field, val) {
+      if (!intervalRows[idx]) return;
+      intervalRows[idx][field] = field === 'pace_or_time' ? val : Number(val);
+      recalcIntervalsSummary();
+    }
+
+    function parsePaceSecPerKm(str) {
+      const m = String(str || '').match(/(\d+):(\d{2})/);
+      if (!m) return null;
+      return Number(m[1]) * 60 + Number(m[2]);
+    }
+
+    function formatPaceFromSec(sec) {
+      if (!sec || !isFinite(sec)) return '--';
+      const totalSec = Math.round(sec);
+      const mins = Math.floor(totalSec / 60);
+      const rem = String(totalSec % 60).padStart(2, '0');
+      return `${mins}:${rem} /km`;
+    }
+
+    function recalcIntervalsSummary() {
+      const totalMeters = intervalRows.reduce((a, r) => a + (Number(r.dist_m) || 0), 0);
+      const paces = intervalRows.map(r => parsePaceSecPerKm(r.pace_or_time)).filter(Boolean);
+      const avgSec = paces.length ? paces.reduce((a, b) => a + b, 0) / paces.length : null;
+      document.getElementById('intSummaryTotal').textContent = `${intervalRows.length} reps · ${totalMeters} m (${(totalMeters / 1000).toFixed(2)} km)`;
+      document.getElementById('intSummaryAvg').textContent = `Ritmo prom: ${formatPaceFromSec(avgSec)}`;
+    }
+
+    function parseTimeInputToMinutes(val) {
+      const s = String(val || '').trim();
+      if (!s) return 0;
+      if (s.includes(':')) {
+        const parts = s.split(':').map(Number);
+        if (parts.length === 2) return Math.round(((parts[0] || 0) + (parts[1] || 0) / 60) * 100) / 100;
+        if (parts.length === 3) return Math.round(((parts[0] || 0) * 60 + (parts[1] || 0) + (parts[2] || 0) / 60) * 100) / 100;
+      }
+      return Number(s) || 0;
+    }
+
     function updateKneeBadge() {
       const val = Number(document.getElementById('runKnee').value);
       const badge = document.getElementById('kneeLiveBadge');
@@ -1439,7 +1685,7 @@
       const statusEl = document.getElementById('ocrStatusText');
       const previewEl = document.getElementById('stravaPreview');
 
-      statusEl.textContent = '⏳ Comprimiendo y analizando captura con Gemini Vision...';
+      statusEl.textContent = '⏳ Analizando captura con Gemini Vision...';
       try {
         const dataUrl = await compressImageToJpegBase64(file);
         previewEl.src = dataUrl;
@@ -1453,17 +1699,27 @@
 
         const p = res.parsed || {};
         if (p.fecha) document.getElementById('runDate').value = String(p.fecha).slice(0, 10);
+        if (p.tipo && ['Intervalos', 'Easy Run', 'Long Run'].includes(p.tipo)) {
+          document.getElementById('runType').value = p.tipo;
+          toggleIntervalsSection();
+        }
+        if (Array.isArray(p.intervalos) && p.intervalos.length) {
+          intervalRows = p.intervalos.map(it => ({
+            dist_m: Number(it.dist_m || 400),
+            pace_or_time: it.ritmo || it.tiempo || '3:50 /km',
+            rest_s: Number(it.desc_seg || 90)
+          }));
+          document.getElementById('runType').value = 'Intervalos';
+          toggleIntervalsSection();
+        }
         if (p.distancia_km !== undefined && p.distancia_km !== '') document.getElementById('runDist').value = p.distancia_km;
         if (p.tiempo_min !== undefined && p.tiempo_min !== '') document.getElementById('runTime').value = p.tiempo_min;
         if (p.ritmo_prom) document.getElementById('runPace').value = p.ritmo_prom;
         if (p.fc_prom !== undefined && p.fc_prom !== '') document.getElementById('runHr').value = p.fc_prom;
-        if (p.tipo && ['Intervalos', 'Easy Run', 'Long Run'].includes(p.tipo)) {
-          document.getElementById('runType').value = p.tipo;
-        }
         if (p.notas) document.getElementById('runNotes').value = p.notas;
 
         statusEl.textContent = '✓ Datos extraídos de Strava. Revisa y guarda.';
-        showToast('Captura de Strava leída con éxito ✓');
+        showToast('Captura de Strava leída ✓');
       } catch (err) {
         if (err.message === 'NO_URL') {
           statusEl.textContent = '⚠ Falta conectar tu URL de Apps Script en Ajustes (⚙).';
@@ -1479,24 +1735,40 @@
 
     async function saveRunSession() {
       const btn = document.getElementById('btnSaveRun');
-      const dist = Number(document.getElementById('runDist').value);
+      const runType = document.getElementById('runType').value;
+      let dist = Number(document.getElementById('runDist').value);
+      let notes = document.getElementById('runNotes').value.trim();
+      let pace = document.getElementById('runPace').value.trim();
+
+      if (runType === 'Intervalos' && intervalRows.length) {
+        const totalMeters = intervalRows.reduce((a, r) => a + (Number(r.dist_m) || 0), 0);
+        if (!dist && totalMeters > 0) dist = Math.round((totalMeters / 1000) * 100) / 100;
+        const paces = intervalRows.map(r => parsePaceSecPerKm(r.pace_or_time)).filter(Boolean);
+        if (!pace && paces.length) {
+          pace = formatPaceFromSec(paces.reduce((a, b) => a + b, 0) / paces.length);
+        }
+        const summaryStr = intervalRows.map((r, i) => `R${i + 1}:${r.dist_m}m(${r.pace_or_time},d:${r.rest_s}s)`).join(' | ');
+        notes = notes ? `${notes} — [Intervalos: ${summaryStr}]` : `[Intervalos: ${summaryStr}]`;
+      }
+
       if (!dist || dist <= 0) {
-        showToast('Ingresa una distancia mayor a 0 km', 'warn');
+        showToast('Ingresa una distancia mayor a 0 km o agrega intervalos', 'warn');
         return;
       }
 
       const payload = {
         action: 'save_run',
-        fecha: document.getElementById('runDate').value || new Date().toISOString().slice(0, 10),
+        fecha: document.getElementById('runDate').value || getLocalDateStr(0),
         semana: Number(getPerfilVal('semana_actual', 1)),
         bloque: getPerfilVal('bloque_actual', 'Bloque 1: Base Híbrida'),
-        tipo: document.getElementById('runType').value,
+        tipo: runType,
         distancia_km: dist,
-        tiempo_min: Number(document.getElementById('runTime').value || 0),
-        ritmo_prom: document.getElementById('runPace').value.trim(),
+        tiempo_min: parseTimeInputToMinutes(document.getElementById('runTime').value),
+        ritmo_prom: pace,
         fc_prom: document.getElementById('runHr').value ? Number(document.getElementById('runHr').value) : '',
         rodilla_itb_0_10: Number(document.getElementById('runKnee').value || 0),
-        notas: document.getElementById('runNotes').value.trim()
+        notas: notes,
+        intervalos: runType === 'Intervalos' ? intervalRows : null
       };
 
       const aiCard = document.getElementById('runAiCard');
@@ -1509,7 +1781,7 @@
         applyServerState(res);
         aiCard.style.display = 'block';
         aiText.textContent = res.feedback_ia || 'Corrida guardada en Google Sheets ✓';
-        showToast(res.plan_updated ? 'Corrida guardada + Plan ajustado por IA ✓' : 'Corrida guardada en Sheets ✓');
+        showToast('Corrida guardada en Sheets ✓');
       } catch (err) {
         aiCard.style.display = 'block';
         if (err.message === 'NO_URL') {
@@ -1555,7 +1827,7 @@
       if (!chatHistory.length) {
         chatHistory = [{
           role: 'bot',
-          text: '¡Qué onda! Soy tu Coach IA Híbrido. Tengo acceso directo a tu Google Sheet (Bywell + 19 kg y tu ruta al 21K el 5 Dic 2027). ¿Qué ajustamos hoy?'
+          text: `¡Qué onda! Hoy es ${getSpanishDayName()}. Soy tu Coach IA Híbrido con acceso a tu Google Sheet (Bywell + 19 kg y ruta al 21K el 5 Dic 2027). ¿Qué ajustamos hoy?`
         }];
       }
       renderChat();
@@ -1572,7 +1844,7 @@
     function clearChat() {
       chatHistory = [{
         role: 'bot',
-        text: 'Chat reiniciado. Tu historial y plan siguen intactos en Google Sheets. ¿En qué te ayudo?'
+        text: `Chat reiniciado. Hoy es ${getSpanishDayName()}. Tu historial y plan siguen intactos en Google Sheets.`
       }];
       localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(chatHistory));
       renderChat();
@@ -1608,12 +1880,14 @@
 
         const res = await postToAppsScript({
           action: 'coach_chat',
+          hoy_fecha: getLocalDateStr(0),
+          hoy_dia: getSpanishDayName(),
           message: text,
           history: historyForApi
         });
 
-        chatHistory.pop(); // remove "Pensando..."
-        let replyText = res.reply || 'Listo.';
+        chatHistory.pop();
+        let replyText = String(res.reply || 'Listo.').replace(/\*\*/g, '');
         if (res.plan_updated) {
           replyText += '\n\n✓ Tu Google Sheet fue actualizado en vivo.';
           if (Array.isArray(res.plan_gym)) appState.plan_gym = res.plan_gym;
@@ -1638,9 +1912,9 @@
       }
     }
 
-    /* ========= PROGRESO ========= */
+    /* ========= PROGRESO & BORRAR REGISTROS ========= */
     function renderProgreso() {
-      const runs = (appState.log_corridas || []).slice().reverse();
+      const runs = appState.log_corridas || [];
       const totalKm = runs.reduce((a, r) => a + (Number(r.distancia_km) || 0), 0);
       document.getElementById('progKmSummary').textContent = `${totalKm.toFixed(1)} km acumulados`;
 
@@ -1648,34 +1922,82 @@
       if (!runs.length) {
         runsBox.innerHTML = '<div style="font-size:13px; color:var(--muted);">Aún no hay corridas registradas en Google Sheets.</div>';
       } else {
-        runsBox.innerHTML = runs.slice(0, 12).map(r => `
+        const indexedRuns = runs.map((r, i) => ({ r, origIndex: i })).reverse();
+        runsBox.innerHTML = indexedRuns.slice(0, 15).map(({ r, origIndex }) => `
           <div class="log-row">
             <div>
               <div style="font-weight:700;">${escapeHtml(String(r.fecha || '').slice(0, 10))} · ${escapeHtml(r.tipo || 'Corrida')}</div>
               <div style="font-size:12px; color:var(--muted);">Ritmo: ${escapeHtml(r.ritmo_prom || '--')} · FC: ${r.fc_prom || '--'} · Rodilla: ${r.rodilla_itb_0_10 ?? 0}/10</div>
             </div>
-            <div style="font-weight:800; color:var(--green); white-space:nowrap;">${Number(r.distancia_km || 0).toFixed(2)} km</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-weight:800; color:var(--green); white-space:nowrap;">${Number(r.distancia_km || 0).toFixed(2)} km</span>
+              <button class="del-btn" title="Borrar corrida" onclick="deleteLogEntry('run', ${origIndex})">🗑</button>
+            </div>
           </div>
         `).join('');
       }
 
-      const gymLogs = (appState.log_pesas || []).slice().reverse();
+      const gymLogs = appState.log_pesas || [];
       const gymBox = document.getElementById('histGymList');
       if (!gymLogs.length) {
         gymBox.innerHTML = '<div style="font-size:13px; color:var(--muted);">Aún no hay sesiones de pesas registradas en Google Sheets.</div>';
       } else {
-        gymBox.innerHTML = gymLogs.slice(0, 15).map(g => `
+        const indexedGym = gymLogs.map((g, i) => ({ g, origIndex: i })).reverse();
+        gymBox.innerHTML = indexedGym.slice(0, 20).map(({ g, origIndex }) => `
           <div class="log-row">
             <div>
               <div style="font-weight:700;">${escapeHtml(g.ejercicio || '')}</div>
               <div style="font-size:12px; color:var(--muted);">${escapeHtml(String(g.fecha || '').slice(0, 10))} · ${escapeHtml(g.split || '')} · ${escapeHtml(g.modo || '')}</div>
             </div>
-            <div style="text-align:right; white-space:nowrap;">
-              <div style="font-weight:800; color:var(--amber);">${g.peso_kg} kg</div>
-              <div style="font-size:11.5px; color:var(--muted);">${g.series_completadas}s · ${escapeHtml(String(g.reps_reales || ''))}</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div style="text-align:right; white-space:nowrap;">
+                <div style="font-weight:800; color:var(--amber);">${g.peso_kg} kg</div>
+                <div style="font-size:11.5px; color:var(--muted);">${g.series_completadas}s · ${escapeHtml(String(g.reps_reales || ''))}</div>
+              </div>
+              <button class="del-btn" title="Borrar registro" onclick="deleteLogEntry('gym', ${origIndex})">🗑</button>
             </div>
           </div>
         `).join('');
+      }
+    }
+
+    async function deleteLogEntry(kind, origIndex) {
+      const isRun = kind === 'run';
+      const targetRow = isRun ? appState.log_corridas[origIndex] : appState.log_pesas[origIndex];
+      if (!targetRow) return;
+
+      const label = isRun
+        ? `${String(targetRow.fecha || '').slice(0, 10)} · ${targetRow.tipo || 'Corrida'} (${targetRow.distancia_km || 0} km)`
+        : `${targetRow.ejercicio || 'Ejercicio'} (${String(targetRow.fecha || '').slice(0, 10)})`;
+
+      if (!confirm(`¿Borrar este registro de prueba?\n${label}`)) return;
+
+      // Borrado inmediato local + respaldo en Sheets si hay URL configurada
+      if (isRun) {
+        appState.log_corridas.splice(origIndex, 1);
+      } else {
+        appState.log_pesas.splice(origIndex, 1);
+      }
+      localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+      renderAll();
+
+      if (getApiUrl()) {
+        try {
+          const res = await postToAppsScript({
+            action: 'delete_log',
+            log_type: kind,
+            timestamp: targetRow.timestamp || '',
+            fecha: targetRow.fecha || '',
+            ejercicio: targetRow.ejercicio || '',
+            distancia_km: targetRow.distancia_km || ''
+          });
+          if (res && res.ok) applyServerState(res);
+          showToast('Registro eliminado ✓');
+        } catch (err) {
+          showToast('Eliminado localmente (revisa Apps Script para borrar fila en Sheet)', 'warn');
+        }
+      } else {
+        showToast('Registro eliminado ✓');
       }
     }
 
@@ -1788,7 +2110,7 @@
 
     /* ========= BOOT ========= */
     (function init() {
-      document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('runDate').value = getLocalDateStr(0);
       const cached = localStorage.getItem(STORAGE_KEY_STATE);
       if (cached) {
         try { appState = Object.assign(appState, JSON.parse(cached)); } catch (_) {}
