@@ -683,6 +683,106 @@
       padding: 18px;
     }
 
+    
+    /* Monthly Run Calendar (Strava style) */
+    .cal-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-month-title {
+      font-weight: 800;
+      font-size: 14.5px;
+      text-transform: capitalize;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-day {
+      min-height: 44px;
+      background: #0f1014;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cal-day.today {
+      border-color: var(--green);
+      color: #34d399;
+    }
+    .cal-day.has-run {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .cal-day.selected {
+      background: var(--surface-2);
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+    .cal-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .cal-dot.amber { background: var(--amber); }
+    .cal-dot.red { background: var(--red); }
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .cal-selected-detail {
+      margin-top: 10px;
+      background: #0f1014;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
     /* Tables in Progreso */
     .log-row {
       display: flex;
@@ -906,6 +1006,38 @@
         <div class="ai-card-title">✦ FEEDBACK DEL COACH IA</div>
         <div id="runAiText" class="ai-card-body"></div>
       </div>
+
+      <div id="runSavedBanner" class="completed-banner" style="display:none;">
+        <div>
+          <div class="completed-banner-title">✓ Corrida guardada</div>
+          <div id="runSavedSub" class="completed-banner-sub">Registrada y reflejada en tu calendario mensual.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cal-header-row">
+          <div>
+            <div style="font-weight: 800; font-size: 14.5px;">Calendario Mensual de Corridas</div>
+            <div style="font-size: 11.5px; color: var(--muted);">Toca un día con puntito para ver tu actividad</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="icon-btn" style="width:32px; height:32px;" onclick="shiftRunCalendarMonth(-1)" title="Mes anterior">‹</button>
+            <span id="calMonthTitle" class="cal-month-title"></span>
+            <button type="button" class="icon-btn" style="width:32px; height:32px;" onclick="shiftRunCalendarMonth(1)" title="Mes siguiente">›</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+        </div>
+        <div id="runCalendarGrid" class="cal-grid"></div>
+        <div class="cal-legend">
+          <span><span class="cal-dot" style="vertical-align:middle; margin-right:4px;"></span>Corrida registrada</span>
+          <span><span class="cal-dot amber" style="vertical-align:middle; margin-right:4px;"></span>Molestia ITB 3-5</span>
+          <span><span class="cal-dot red" style="vertical-align:middle; margin-right:4px;"></span>Molestia ITB 6+</span>
+        </div>
+        <div id="calDayDetail" class="cal-selected-detail" style="display:none;"></div>
+      </div>
+
 
       <div class="card">
         <div style="font-weight: 800; font-size: 14.5px; margin-bottom: 10px;">Plan de Corridas Activo</div>
@@ -1233,6 +1365,7 @@
       renderHoy();
       renderGym();
       renderRunPlan();
+      renderRunCalendar();
       renderProgreso();
     }
 
@@ -1559,6 +1692,91 @@
       }
     }
 
+    
+    /* ========= CALENDARIO MENSUAL DE CORRIDAS ========= */
+    let calCursorDate = new Date();
+    calCursorDate.setDate(1);
+    let selectedCalDateStr = getLocalDateStr(0);
+
+    function shiftRunCalendarMonth(deltaMonths) {
+      calCursorDate = new Date(calCursorDate.getFullYear(), calCursorDate.getMonth() + deltaMonths, 1);
+      renderRunCalendar();
+    }
+
+    function selectCalendarDay(dateStr) {
+      selectedCalDateStr = dateStr;
+      renderRunCalendar();
+    }
+
+    function renderRunCalendar() {
+      const grid = document.getElementById('runCalendarGrid');
+      const titleEl = document.getElementById('calMonthTitle');
+      const detailEl = document.getElementById('calDayDetail');
+      if (!grid || !titleEl) return;
+
+      const year = calCursorDate.getFullYear();
+      const month = calCursorDate.getMonth();
+      titleEl.textContent = calCursorDate.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+
+      const runsByDate = {};
+      (appState.log_corridas || []).forEach(r => {
+        const dKey = String(r.fecha || '').slice(0, 10);
+        if (!dKey) return;
+        if (!runsByDate[dKey]) runsByDate[dKey] = [];
+        runsByDate[dKey].push(r);
+      });
+
+      const firstDay = new Date(year, month, 1);
+      // Monday = 0 .. Sunday = 6
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = getLocalDateStr(0);
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) {
+        html += '<div class="cal-day empty"></div>';
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mStr = String(month + 1).padStart(2, '0');
+        const dStr = String(day).padStart(2, '0');
+        const fullDate = `${year}-${mStr}-${dStr}`;
+        const dayRuns = runsByDate[fullDate] || [];
+        const isToday = fullDate === todayStr;
+        const isSelected = fullDate === selectedCalDateStr;
+
+        const dotsHtml = dayRuns.map(r => {
+          const pain = Number(r.rodilla_itb_0_10 || 0);
+          const cls = pain >= 6 ? 'cal-dot red' : (pain >= 3 ? 'cal-dot amber' : 'cal-dot');
+          return `<span class="${cls}"></span>`;
+        }).join('');
+
+        html += `
+          <button type="button" class="cal-day ${isToday ? 'today' : ''} ${dayRuns.length ? 'has-run' : ''} ${isSelected ? 'selected' : ''}" onclick="selectCalendarDay('${fullDate}')">
+            <span>${day}</span>
+            <span class="cal-dots">${dotsHtml}</span>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+
+      const selRuns = runsByDate[selectedCalDateStr] || [];
+      detailEl.style.display = 'block';
+      if (!selRuns.length) {
+        detailEl.innerHTML = `<span style="color:var(--muted);"><strong>${selectedCalDateStr}:</strong> Sin actividad de correr registrada.</span>`;
+      } else {
+        detailEl.innerHTML = `<div style="font-weight:800; color:#34d399; margin-bottom:4px;">${selectedCalDateStr} · ${selRuns.length} corrida(s)</div>` +
+          selRuns.map(r => `
+            <div style="padding:3px 0; border-top:1px solid rgba(255,255,255,0.05);">
+              <strong>${escapeHtml(r.tipo || 'Corrida')}</strong> — ${Number(r.distancia_km || 0).toFixed(2)} km
+              ${r.ritmo_prom ? `· ${escapeHtml(r.ritmo_prom)}` : ''}
+              ${r.fc_prom ? `· ${escapeHtml(String(r.fc_prom))} bpm` : ''}
+            </div>
+          `).join('');
+      }
+    }
+
     /* ========= RUNNING, INTERVALS & STRAVA OCR ========= */
     function toggleIntervalsSection() {
       const typeVal = document.getElementById('runType').value;
@@ -1779,9 +1997,21 @@
       try {
         const res = await postToAppsScript(payload);
         applyServerState(res);
+        selectedCalDateStr = payload.fecha;
+        const savedDateObj = new Date(payload.fecha + 'T12:00:00');
+        if (!isNaN(savedDateObj.getTime())) {
+          calCursorDate = new Date(savedDateObj.getFullYear(), savedDateObj.getMonth(), 1);
+        }
+        renderRunCalendar();
+        const bannerEl = document.getElementById('runSavedBanner');
+        const bannerSub = document.getElementById('runSavedSub');
+        if (bannerEl) {
+          bannerEl.style.display = 'flex';
+          bannerSub.textContent = `${payload.tipo} de ${Number(payload.distancia_km).toFixed(2)} km guardada (${payload.fecha}).`;
+        }
         aiCard.style.display = 'block';
         aiText.textContent = res.feedback_ia || 'Corrida guardada en Google Sheets ✓';
-        showToast('Corrida guardada en Sheets ✓');
+        showToast('Corrida guardada ✓');
       } catch (err) {
         aiCard.style.display = 'block';
         if (err.message === 'NO_URL') {
