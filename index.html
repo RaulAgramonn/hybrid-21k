@@ -1728,7 +1728,7 @@
 
     function exportBackup(format) {
       let content = '';
-      let mime = 'application/json';
+      let mime = 'Content-Type': 'text/plain;charset=utf-8';
       const filename = `hybrid21k_os_backup_${getTodayISO()}.${format}`;
 
       if (format === 'json') {
